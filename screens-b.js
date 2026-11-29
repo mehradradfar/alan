@@ -16,10 +16,10 @@ TABS.reports=()=>{
     <div class="sec" style="padding-top:16px"><div class="grow">${seg(['مبلغ','تعداد'],UI.rm==='rev'?0:1,'rm')}</div><div class="vtog" style="margin-right:10px"><button class="${UI.rt==='bar'?'on':''}" data-act="rt|bar" aria-label="ستونی">${ic('chart')}</button><button class="${UI.rt==='line'?'on':''}" data-act="rt|line" aria-label="خطی">${ic('line')}</button></div></div>
     ${chartH(vals,{type:UI.rt,hi:cd-1,labels:dayLabels(cd),metric:UI.rm==='rev'?'rev':'orders'})}
     <div class="kgrid" style="margin-top:20px">
-      ${kpiCard({tint:'violet',icon:'doc',label:'سفارش',val:cur.n,b:prev.n,isMoney:false,unit:'سفارش'})}
-      ${kpiCard({tint:'orange',icon:'tag',label:'میانگین هر سفارش',val:cur.avg,b:prev.avg})}
+      ${kpiCard({tint:'violet',icon:'doc',label:'فروش',val:cur.n,b:prev.n,isMoney:false,unit:'فروش'})}
+      ${kpiCard({tint:'orange',icon:'tag',label:'میانگین هر فروش',val:cur.avg,b:prev.avg})}
       ${kpiCard({tint:'teal',icon:'box',label:'کالای فروخته‌شده',val:cur.q,b:prev.q,isMoney:false,unit:'عدد'})}
-      ${kpiCard({tint:'red',icon:'xc',label:'لغوشده',val:cur.c,isMoney:false,unit:'سفارش',act:'salesCancelled'})}
+      ${kpiCard({tint:'red',icon:'xc',label:'لغوشده',val:cur.c,isMoney:false,unit:'فروش',act:'salesCancelled'})}
     </div>
     ${secH('سهم کانال‌ها')}<div class="pad">${chs.map(([c,v])=>{const p=Math.round(v/cur.rev*100);return `<div class="chrow">${chB(c,34)}<div class="grow"><div class="row" style="gap:6px"><span class="grow">${(SCH[c]||SCH.other).name}</span><b class="num">${fa(p)}٪</b></div><div class="track"><i style="width:${Math.max(3,Math.round(v/chs[0][1]*100))}%;background:${CHC[c]||'var(--accent)'}"></i></div></div></div>`;}).join('')}</div>
     ${secH('پرفروش‌ها')}<div class="list">${tops.map(([pid,o],i)=>{const p=P_(pid);return `<button class="li" data-act="product|${pid}"><span class="rank ${i===0?'r1':''}">${fa(i+1)}</span>${thumbH(p,44)}<div class="grow"><div class="t1">${esc(p?p.name:'محصول حذف‌شده')}</div><div class="t2">${fa(o.q)} عدد</div></div><span class="val num">${short(o.r)}</span></button>`;}).join('')}</div>
@@ -37,15 +37,15 @@ const SF=['همه','تازه','حضوری','آنلاین','لغوشده'];
 const sfLabels=()=>{const n=unseen().length;return SF.map((l,i)=>i===1&&n?`تازه · ${fa(n)}`:l);};
 const chList=()=>{const l=unseenChannels().map(c=>(SCH[c]||SCH.other).name);return l.length>2?l.slice(0,2).join('، ')+' و '+fa(l.length-2)+' کانال دیگر':l.join(' و ');};
 function newNoteH(){const n=unseen().length;if(!n)return '';const names=chList();
-  return `<div class="nnote"><span class="nni">${ic('bell')}</span><div class="grow"><b>${fa(n)} سفارش تازه</b><span>${names} · هنوز بازشان نکرده‌اید</span></div><button class="btn sm ${UI.sf===1?'gray':'primary'}" data-act="sfNew">${UI.sf===1?'همه سفارش‌ها':'دیدن تازه‌ها'}</button><button class="textbtn" data-act="seenAll">دیده شد</button></div>`;}
+  return `<div class="nnote"><span class="nni">${ic('bell')}</span><div class="grow"><b>${fa(n)} فروش تازه</b><span>${names} · هنوز بازشان نکرده‌اید</span></div><button class="btn sm ${UI.sf===1?'gray':'primary'}" data-act="sfNew">${UI.sf===1?'همه فروش‌ها':'دیدن تازه‌ها'}</button><button class="textbtn" data-act="seenAll">دیده شد</button></div>`;}
 A.sfNew=()=>{UI.sf=UI.sf===1?0:1;refresh();};
-A.seenAll=()=>{S.sales.forEach(s=>{if(s.seen===false)s.seen=true;});save();if(UI.sf===1)UI.sf=0;refresh();toast('همه سفارش‌ها دیده شد','','ok');};
+A.seenAll=()=>{S.sales.forEach(s=>{if(s.seen===false)s.seen=true;});save();if(UI.sf===1)UI.sf=0;refresh();toast('همه فروش‌ها دیده شد','','ok');};
 A.newOrders=()=>{UI.sf=1;UI.sq2='';A.sales();};
 function salesListH(){let l=S.sales;const q=UI.sq2.trim();
   if(UI.sf===1)l=l.filter(isNew);if(UI.sf===2)l=l.filter(s=>MANUAL.includes(s.channel)&&s.status==='done');if(UI.sf===3)l=l.filter(s=>OCH[s.channel]&&s.status==='done');if(UI.sf===4)l=l.filter(s=>s.status!=='done');
   if(q)l=l.filter(s=>String(s.no).includes(q.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))||s.items.some(i=>{const p=P_(i.pid);return p&&p.name.includes(q);})||(s.buyer||'').includes(q));
   if(!S.sales.length)return emptyV('bag','هنوز فروشی ندارید','فروش حضوری یا آنلاین را ثبت کنید تا اینجا ببینید.','ثبت فروش','sale');
-  if(!l.length)return emptyV(q?'search':'bag',q?'چیزی پیدا نشد':'موردی نیست',q?'شماره فروش یا نام کالا را دوباره بنویسید.':UI.sf===4?'فروش لغوشده‌ای ندارید.':UI.sf===1?'همه سفارش‌ها را دیده‌اید.':'در این دسته فروشی نیست.');
+  if(!l.length)return emptyV(q?'search':'bag',q?'چیزی پیدا نشد':'موردی نیست',q?'شماره فروش یا نام کالا را دوباره بنویسید.':UI.sf===4?'فروش لغوشده‌ای ندارید.':UI.sf===1?'همه فروش‌ها را دیده‌اید.':'در این دسته فروشی نیست.');
   const note=q?'':newNoteH();
   if(desk()&&typeof salesTblH==='function')return note+salesTblH(l);
   const g={};l.forEach(s=>{const d=sod(s.t);(g[d]=g[d]||[]).push(s);});

@@ -89,7 +89,7 @@ function shell(){
     <nav class="tabbar" id="tabbar" aria-label="منوی اصلی">
       <button class="tb-fab" id="fab" aria-label="افزودن">${ic('plus')}</button>
       <div class="tb-main">
-        ${[['home','خانه','home'],['products','محصولات','box'],['sales','فروش‌ها','doc'],['reports','گزارش','chart'],['profile','پروفایل','user']].map(([k,l,i])=>`<button class="tb-item" data-tab="${k}">${ic(i)}<span>${l}</span></button>`).join('')}
+        ${[['home','خانه','home'],['products','محصولات','box'],['sales','فروش‌ها','doc'],['store','فروشگاه','store']].map(([k,l,i])=>`<button class="tb-item" data-tab="${k}">${ic(i)}<span>${l}</span></button>`).join('')}
       </div>
     </nav>
     <div class="offline" id="offline">${'اینترنت وصل نیست؛ تغییرها بعداً ارسال می‌شوند.'}</div>
