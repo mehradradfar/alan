@@ -17,7 +17,7 @@ The layout follows the width of the window:
 
 - **Phone (under 600px):** bottom tab bar, full-screen pages, bottom sheets.
 - **Tablet (600–1199px):** navigation rail on the right, pages built from cards, sheets open as dialogs.
-- **Desktop (1200px and up):** sidebar, top bar with search and actions, dashboards and tables, a point-of-sale screen with a cart panel. From 1400px Home adds an activity column.
+- **Desktop (1200px and up):** a short sidebar (main pages, settings, and your account at the bottom), a top bar with search and actions, dashboards and tables, and a point-of-sale screen with a cart panel. Notifications open as a panel under the bell.
 
 A controller panel opens from the tab on the left edge. It jumps to any screen or state, and its «نمایش» switch previews the app in a phone or tablet frame.
 
@@ -32,7 +32,7 @@ Host the folder over HTTPS, for example with GitHub Pages (Settings → Pages �
 - **Sign-in:** phone number check, OTP with a wrong-code state, shop details, channels (connect the website and marketplaces, pick in-store, Instagram, Telegram and WhatsApp), free trial
 - **Home:** today's sales, orders, net profit and average order; 7-day chart; pending sends; quick actions; low stock; recent sales
 - **Products:** search, category tabs, sort and filter, merged or per-variant view
-- **Product detail:** collapsing photo, per-variant tabs, SKU and barcode, warehouse stock, price and stock per channel with a separate price or sellable stock per variant, best-selling variants, and a send button that only appears when something changed
+- **Product detail:** collapsing photo, a variant picker with one segmented control per attribute (colour, then size), SKU and barcode, warehouse stock, price and stock per channel with a separate price or sellable stock per variant, best-selling variants, and a send button that only appears when something changed
 - **Add product** in 3 steps, with auto-generated variants and SKUs
 - **Record sale:** catalog, variant picker, cart, success screen, cancel
 - **Sync:** send to channels with per-channel progress (Snapp Shop fails until reconnected), pull from channels with differences to resolve, version history and restore

@@ -48,10 +48,10 @@ TABS.home=()=>{
   return `${rootHdr(`<div class="sub">سلام ${esc(S.user.name.split(' ')[0])}</div>${esc(S.user.shop)}`,[['bell','notifs',unread()]])}
   <div class="scroll"><div class="stagger">
     <div class="kgrid">
-      ${kpiCard({tint:'blue',icon:'chart',label:'فروش امروز',val:td.rev,b:yd.rev,act:'hm|rev',on:UI.hm==='rev'})}
-      ${kpiCard({tint:'violet',icon:'doc',label:'سفارش امروز',val:td.n,b:yd.n,isMoney:false,unit:'سفارش',act:'hm|orders',on:UI.hm==='orders'})}
-      ${kpiCard({tint:'green',icon:'up',label:'سود خالص',val:td.pr,b:yd.pr,act:'hm|profit',on:UI.hm==='profit'})}
-      ${kpiCard({tint:'orange',icon:'tag',label:'میانگین هر سفارش',val:td.avg,b:yd.avg,act:'hm|avg',on:UI.hm==='avg'})}
+      ${kpiCard({tint:'blue',icon:'chart',label:'فروش امروز',val:td.rev,b:yd.rev})}
+      ${kpiCard({tint:'violet',icon:'doc',label:'سفارش امروز',val:td.n,b:yd.n,isMoney:false,unit:'سفارش'})}
+      ${kpiCard({tint:'green',icon:'up',label:'سود خالص',val:td.pr,b:yd.pr})}
+      ${kpiCard({tint:'orange',icon:'tag',label:'میانگین هر سفارش',val:td.avg,b:yd.avg})}
     </div>
     <div class="sec"><div class="h2">${({rev:'فروش',orders:'سفارش‌ها',profit:'سود خالص',avg:'میانگین هر سفارش'})[UI.hm]}<span class="muted small" style="font-weight:325"> · ۷ روز</span></div>
       <div class="vtog"><button class="${UI.ht==='bar'?'on':''}" data-act="ht|bar" aria-label="ستونی">${ic('chart')}</button><button class="${UI.ht==='line'?'on':''}" data-act="ht|line" aria-label="خطی">${ic('line')}</button></div></div>
@@ -109,6 +109,11 @@ A.pfilter=()=>{const sh=sheet('فیلتر',()=>`<div class="pad"><div class="mut
   A.pfst=i=>{UI.pstock=+i;sh.render();};A.pfch=i=>{UI.pch=+i?Object.keys(OCH)[i-1]:'';sh.render();};A.pfapply=()=>{sh.close();refresh();};};
 
 /* ===== PRODUCT DETAIL ===== */
+/* variant picker follows the attribute hierarchy: one segmented control per attribute, stacked */
+function vFind(p,v,i,val){const want=v.opts.map((o,k)=>k===i?val:o);return p.variants.find(x=>x.opts.every((o,k)=>o===want[k]))||p.variants.find(x=>x.opts[i]===val);}
+function varPicker(p,v){if(p.variants.length<2||!p.attrs.length)return '';
+  return `<div class="vpick">${p.attrs.map((a,i)=>`<div class="vrow"><span class="vl">${esc(a.name)}</span><div class="vseg">${a.values.map(val=>{const t=vFind(p,v,i,val);const out=!t||t.stock<=0;return `<button class="${val===v.opts[i]?'on':''} ${out?'out':''}" data-act="vpick|${p.id}|${i}|${encodeURIComponent(val)}" ${out?'title="ناموجود"':''}>${esc(val)}</button>`;}).join('')}</div></div>`).join('')}</div>`;}
+A.vpick=(pid,i,val)=>{const p=P_(pid);if(!p)return;const v=V_(p,UI.vsel&&UI.vsel[pid])||p.variants[0];const t=vFind(p,v,+i,decodeURIComponent(val));if(t){UI.vsel=UI.vsel||{};UI.vsel[pid]=t.id;haptic();refresh();}};
 A.product=pid=>{if(!P_(pid))return toast('این محصول حذف شده','', 'err');push(ProductScreen,{pid});};
 function ProductScreen({pid}){
   const p=P_(pid);if(!p)return navBar('محصول')+emptyV('box','این محصول دیگر وجود ندارد','ممکن است حذف شده باشد.','بازگشت','back');
@@ -126,7 +131,7 @@ function ProductScreen({pid}){
   <div class="scroll no-tab" data-scrollnav>
     <div class="phero"><div class="pimg">${p.img?`<img src="${p.img}" alt="">`:`<div class="noimg">${ic('image')}</div>`}</div></div>
     <div class="pdt center"><div class="muted small">${esc(catName(p.cat))}</div><h1 class="ptitle">${esc(p.name)}</h1><div class="muted small">${subl}</div></div>
-    ${multi?`<div class="utabs" id="vtabs">${p.variants.map(x=>`<button class="${x.id===v.id?'on':''}" data-act="vsel|${pid}|${x.id}">${esc(x.opts.join('، '))}</button>`).join('')}</div>`:''}
+    ${varPicker(p,v)}
     <div class="list">
       ${li({title:'کد کالا (SKU)',val:`<span class="ltr">${esc(v.sku)}</span>`,act:'variants|'+pid})}
       ${li({title:'بارکد',val:`<span class="num">${fa(v.barcode)}</span>`,act:`vBarcode|${pid}|${v.id}`})}
