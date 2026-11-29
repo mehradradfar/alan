@@ -37,9 +37,14 @@ const CTL_GO={
 A.ctl=k=>{const f=CTL_GO[k];if(f){haptic();f();}$('.proto')&&$('.proto').classList.remove('ctl-open');};
 A.ctlBack=()=>{if(UI.overlay)UI.overlay.close();else if(UI.menu)closeMenu();else if(UI.stack.length)pop();};
 A.ctlOpen=()=>$('.proto').classList.toggle('ctl-open');
+/* preview size: auto fills the window (desktop layout on a computer), or a phone / tablet frame */
+UI.view=(()=>{try{return localStorage.getItem('alan-view')||'auto';}catch(e){return 'auto';}})();
+function applyView(){const pr=$('.proto');if(!pr)return;pr.classList.remove('view-auto','view-mobile','view-tablet');pr.classList.add('view-'+UI.view);requestAnimationFrame(()=>setBP());}
+A.view=v=>{UI.view=v;try{localStorage.setItem('alan-view',v);}catch(e){}applyView();};
 function ctlKey(){if(UI.ob&&UI.ob.cur){const n=Object.keys(OBS).find(k=>OBS[k]===UI.ob.cur.fn);return 'ob:'+n;}const t=UI.stack[UI.stack.length-1];if(t){const n=t.fn.name;return n==='SendProgress'?'SendScreen':n==='SaleSuccess'?'SaleScreen':n==='PaySuccess'?'PlansScreen':n==='StrategyEdit'?'StratScreen':n==='ChannelScreen'?'ChannelsScreen':n==='VersionScreen'?'HistoryScreen':n==='VariantsScreen'?'ProductScreen':n;}return 'tab:'+UI.tab;}
 function ctlH(){const k=ctlKey();const th=S.settings.theme;
   return `<div class="ctl-head"><div class="ctl-brand">${LOGO.replace('class="logo-big"','class="ctl-logo"')}<div class="grow"><b>الان</b><span>نمونه کاربردی؛ همه دکمه‌ها کار می‌کنند</span></div><button class="ctl-x" data-act="ctlOpen" aria-label="بستن">${ic('x')}</button></div>
+    <div class="ctl-view"><span>نمایش</span><div class="ctl-seg">${[['auto','خودکار'],['mobile','موبایل'],['tablet','تبلت']].map(([k,l])=>`<button class="${UI.view===k?'on':''}" data-act="view|${k}">${l}</button>`).join('')}</div></div>
     <div class="ctl-ctrls"><button class="ctl-chip" data-act="ctlBack">${ic('chevR')}بازگشت</button><button class="ctl-chip" data-act="ctl|tab:home">${ic('home')}خانه</button><button class="ctl-chip" data-act="resetDemo">${ic('refresh')}بازنشانی</button></div></div>
   <div class="ctl-list">${CTL_SECS.map(([t,items])=>`<div class="ctl-sec">${t}</div>${items.map(([key,l])=>`<button class="ctl-item ${key.startsWith('e:')?'err':''}" data-act="ctl|${key}" aria-current="${key===k}">${key.startsWith('e:')?`<i class="ctl-dot"></i>`:''}${l}</button>`).join('')}`).join('')}
     <div class="ctl-sec">وضعیت‌ها</div>
@@ -51,6 +56,6 @@ function ctlH(){const k=ctlKey();const th=S.settings.theme;
 function mountCtl(){const st=$('.stage');if(!st||$('.proto'))return;const pr=document.createElement('div');pr.className='proto';st.parentNode.insertBefore(pr,st);
   const as=document.createElement('aside');as.className='ctl';as.setAttribute('aria-label','کنترل نمونه');pr.appendChild(as);pr.appendChild(st);
   const hb=document.createElement('button');hb.className='ctl-tab';hb.dataset.act='ctlOpen';hb.setAttribute('aria-label','کنترل نمونه');hb.innerHTML=ic('list');pr.appendChild(hb);
-  let sig='';const upd=()=>{const s=[ctlKey(),!!UI.fakeOff,S.sub.left<=5,S.settings.theme].join('|');if(s===sig)return;sig=s;const y=($('.ctl-list',as)||{}).scrollTop||0;as.innerHTML=ctlH();const l=$('.ctl-list',as);l.scrollTop=y;
+  let sig='';const upd=()=>{const s=[ctlKey(),!!UI.fakeOff,S.sub.left<=5,S.settings.theme,UI.view,UI.bp].join('|');if(s===sig)return;sig=s;const y=($('.ctl-list',as)||{}).scrollTop||0;as.innerHTML=ctlH();const l=$('.ctl-list',as);l.scrollTop=y;
     const cur=$('.ctl-item[aria-current="true"]',as);if(cur){const r=cur.getBoundingClientRect(),lr=l.getBoundingClientRect();if(r.top<lr.top||r.bottom>lr.bottom)cur.scrollIntoView({block:'nearest'});}};
-  upd();setInterval(upd,250);}
+  applyView();upd();setInterval(upd,250);}

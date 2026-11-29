@@ -43,6 +43,7 @@ function vPrice(p,v,cid){const o=vch(v,cid);if(o.price)return o.price;return chP
 function vOn(p,v,cid){return !!(p.ch[cid]&&p.ch[cid].on)&&!vch(v,cid).off;}
 function vStock(p,v,cid){if(!vOn(p,v,cid))return 0;const o=vch(v,cid);return o.stock!=null?Math.min(o.stock,v.stock):v.stock;}
 function snapOf(p,cid){return {price:chPrice(p,cid),vp:Object.fromEntries(p.variants.map(v=>[v.id,vPrice(p,v,cid)])),stock:Object.fromEntries(p.variants.map(v=>[v.id,vStock(p,v,cid)]))};}
+function manualCh(){const m=S.settings.manual;return m&&m.length?MANUAL.filter(k=>m.includes(k)||k==='other'):MANUAL;}
 function connectedCh(){return Object.keys(OCH).filter(c=>S.channels[c]&&S.channels[c].connected);}
 function changesFor(p){
   const out=[];

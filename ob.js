@@ -66,11 +66,14 @@ ON.obName=v=>{UI.ob.name=v;};ON.obShop=v=>{UI.ob.shop=v;if(UI.ob.err&&v.trim()){
 A.obKind=i=>{UI.ob.kind=+i;obRefresh();};
 A.obShopNext=()=>{const o=UI.ob;if(!o.shop.trim()){o.err='نام فروشگاه را بنویسید';obRefresh();return;}o.err='';obGo(OBS.Channels);};
 
-OBS.Channels=()=>{const o=UI.ob;const n=Object.values(o.ch).filter(Boolean).length;
-  return `${obNav('Shop')}${obSteps(2)}<div class="obb" style="padding-top:18px"><h2 class="big">کجا می‌فروشید؟</h2><p class="muted" style="margin:0;line-height:1.9">کانال‌ها را وصل کنید تا قیمت و موجودی خودکار به آن‌ها برسد. بعداً هم می‌شود.</p></div>
-  <div class="list" style="padding:10px 24px 0">${Object.keys(OCH).filter(c=>!EXTRA_CH[c]).map(c=>`<div class="li"><span class="tile">${ic(OCH[c].icon)}</span><div class="grow"><div class="t1">${OCH[c].name}</div><div class="t2">${OCH[c].desc}</div></div>${o.ch[c]?`<span class="st ok pop">${ic('checkc')}وصل شد</span>`:`<button class="btn sm gray" data-act="obConn|${c}">وصل کردن</button>`}</div>`).join('')}</div>
-  <div class="obb muted small" style="line-height:1.9;margin-top:10px">فروش حضوری، اینستاگرام و تلگرام اتصال لازم ندارند.</div>
-  <div class="bottom"><button class="btn ${n?'primary':'gray'}" data-act="obTo|Trial">${n?'ادامه':'بعداً وصل می‌کنم'}</button></div>`;};
+OBS.Channels=()=>{const o=UI.ob;o.man=o.man||{store:true};const n=Object.values(o.ch).filter(Boolean).length+Object.values(o.man).filter(Boolean).length;
+  return `${obNav('Shop')}${obSteps(2)}<div class="scroll no-tab" style="padding-bottom:120px"><div class="obb" style="padding-top:18px"><h2 class="big">کجا می‌فروشید؟</h2><p class="muted" style="margin:0;line-height:1.9">هر جا که می‌فروشید را انتخاب کنید. بعداً هم می‌شود عوضش کرد.</p></div>
+  <div class="obsec"><b>سایت و بازارها</b><span>وصل می‌شوند تا قیمت و موجودی خودکار برسد</span></div>
+  <div class="list" style="padding:0 24px">${Object.keys(OCH).filter(c=>!EXTRA_CH[c]).map(c=>`<div class="li">${chB(c,40)}<div class="grow"><div class="t1">${OCH[c].name}</div><div class="t2">${OCH[c].desc}</div></div>${o.ch[c]?`<span class="st ok pop">${ic('checkc')}وصل شد</span>`:`<button class="btn sm gray" data-act="obConn|${c}">وصل کردن</button>`}</div>`).join('')}</div>
+  <div class="obsec"><b>حضوری و شبکه‌های اجتماعی</b><span>اتصال لازم ندارند؛ موقع ثبت فروش انتخابشان می‌کنید</span></div>
+  <div class="list" style="padding:0 24px">${MANUAL.filter(k=>k!=='other').map(k=>`<button class="li" data-act="obMan|${k}" aria-pressed="${!!o.man[k]}">${chB(k,40)}<div class="grow"><div class="t1">${SCH[k].name}</div><div class="t2">${{store:'فروش در مغازه',insta:'دایرکت و پیج',telegram:'کانال و پیام',whatsapp:'پیام و کاتالوگ'}[k]}</div></div><span class="ckb ${o.man[k]?'on':''}">${ic('check')}</span></button>`).join('')}</div></div>
+  <div class="bottom"><button class="btn ${n?'primary':'gray'}" data-act="obTo|Trial">${n?'ادامه':'بعداً انتخاب می‌کنم'}</button></div>`;};
+A.obMan=k=>{const o=UI.ob;o.man=o.man||{};o.man[k]=!o.man[k];haptic();const y=($('.scroll',o.cur.el)||{}).scrollTop||0;obRefresh();const sc=$('.scroll',o.cur.el);if(sc)sc.scrollTop=y;};
 A.obConn=c=>{const sh=sheet(`اتصال ${OCH[c].name}`,()=>`<div class="pad" style="text-align:center"><div class="empty-ic">${ic(OCH[c].icon)}</div><h3 style="margin:14px 0 6px">${OCH[c].name} را وصل کنید</h3><p class="muted" style="margin:0 0 20px;line-height:1.9">وارد پنل فروشندگی ${OCH[c].name} می‌شوید و دسترسی می‌دهید.<br>رمز شما را الان نمی‌بیند.</p><button class="btn primary" id="obcb" data-act="obcgo">${ic('link')}ورود به پنل ${OCH[c].name}</button></div>`,{left:'انصراف'});
   A.obcgo=()=>{const b=$('#obcb');b.innerHTML='<i class="spin"></i>در حال اتصال…';b.disabled=true;setTimeout(()=>{UI.ob.ch[c]=true;sh.close();obRefresh();haptic();},1200);};};
 
@@ -84,6 +87,7 @@ A.obFinish=()=>obFinish();
 function obFinish(){const o=UI.ob;S.onboarded=true;S.user.phone=o.phone;
   if(!o.returning){if(o.shop.trim())S.user.shop=o.shop.trim();if(o.name.trim()){S.user.name=o.name.trim();const me=S.team.find(t=>t.me);if(me)me.name=S.user.name;}
     Object.keys(OCH).filter(c=>!EXTRA_CH[c]).forEach(c=>{S.channels[c].connected=!!o.ch[c];if(o.ch[c]){S.channels[c].status='ok';S.channels[c].last=Date.now();}});
+    const man=Object.keys(o.man||{store:true}).filter(k=>(o.man||{store:true})[k]);S.settings.manual=man.length?man:['store'];if(!manualCh().includes(S.cart.channel))S.cart.channel=manualCh()[0];
     S.sub={plan:'pro',left:14,total:14,cycle:'m'};}
   save();obClose();toast(o.returning?'خوش برگشتید':`خوش آمدید${o.name.trim()?'، '+esc(o.name.trim().split(' ')[0]):''}`,'',o.returning?'ok':'info');}
 function obClose(){const ob=$('#ob');UI.ob=null;Object.values(UI.tabEls).forEach(e=>e.dataset.stale='1');switchTab('home');if(!ob)return;ob.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(1.04)'}],{duration:380,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'}).finished.then(()=>ob.remove());}

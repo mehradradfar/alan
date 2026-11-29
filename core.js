@@ -83,6 +83,7 @@ const UI={stack:[],tab:'home',tabEls:{},overlay:null};
 function shell(){
   document.getElementById('app').innerHTML=`
   <div class="stage"><div class="device" id="dev">
+    <aside class="side" id="side" aria-label="منوی اصلی"></aside>
     <div class="layer" id="tabs"></div>
     <div class="layer" id="stackL" style="pointer-events:none"></div>
     <nav class="tabbar" id="tabbar" aria-label="منوی اصلی">
@@ -100,7 +101,13 @@ function shell(){
   document.addEventListener('change',onInput);
   window.addEventListener('online',netChange);window.addEventListener('offline',netChange);netChange();
   edgeSwipe();
+  setBP();try{new ResizeObserver(()=>setBP()).observe($('#dev'));}catch(e){window.addEventListener('resize',()=>setBP());}
 }
+/* breakpoints follow the app's own width: phone < 600, tablet 600–1199, desktop ≥ 1200 (≥ 1400 adds the Home activity rail) */
+function setBP(){const dev=$('#dev');if(!dev)return;const w=dev.clientWidth||window.innerWidth;const bp=w>=1200?'d':w>=600?'t':'m',xl=w>=1400;
+  if(bp===UI.bp&&xl===UI.xl)return;const first=!UI.bp;UI.bp=bp;UI.xl=xl;dev.dataset.bp=bp;dev.toggleAttribute('data-xl',xl);
+  if(first)return;closeMenu();if(UI.overlay&&bp!=='m')UI.overlay.el.classList.add('in');rerenderAll();}
+function rerenderAll(){UI.stack.forEach(s=>{s.el.dataset.keep='';renderInto(s.el,s.fn,s.params);});if(UI.tabEls[UI.tab]){UI.tabEls[UI.tab].dataset.keep='';renderInto(UI.tabEls[UI.tab],TABS[UI.tab]);}if(typeof sideRender==='function')sideRender(true);}
 const online=()=>navigator.onLine&&!UI.fakeOff;
 function netChange(){const off=!online();$('#offline').classList.toggle('in',off);}
 function applyTheme(){const t=S.settings.theme;const r=document.documentElement;if(t==='system')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);}
@@ -129,7 +136,7 @@ function push(fn,params={},opts={}){
   renderInto(el,fn,params);
   const under=UI.stack.length>1?UI.stack[UI.stack.length-2].el:UI.tabEls[UI.tab];
   $('#tabbar').classList.add('hide');
-  if(opts.instant)return;
+  if(opts.instant||UI._instant){UI._instant=false;return;}
   el.animate([{transform:'translateX(-100%)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)'});
   under&&under.animate([{transform:'none',filter:'brightness(1)'},{transform:'translateX(28%)',filter:'brightness(.92)'}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'}).finished.then(a=>{});
 }
@@ -149,7 +156,7 @@ function refreshEl(el){const e=UI.stack.find(s=>s.el===el);if(e)return renderInt
 function refresh(){const top=UI.stack[UI.stack.length-1];if(top)renderInto(top.el,top.fn,top.params);else if(UI.tabEls[UI.tab])renderInto(UI.tabEls[UI.tab],TABS[UI.tab]);Object.keys(UI.tabEls).forEach(k=>{if(k!==UI.tab)UI.tabEls[k].dataset.stale='1';});}
 function edgeSwipe(){
   const dev=$('#dev');let sx=0,sy=0,act=false,el=null,under=null,w=0;
-  dev.addEventListener('pointerdown',e=>{if(!UI.stack.length||UI.overlay)return;const r=dev.getBoundingClientRect();if(r.right-e.clientX>24)return;act=true;sx=e.clientX;sy=e.clientY;el=UI.stack[UI.stack.length-1].el;under=UI.stack.length>1?UI.stack[UI.stack.length-2].el:UI.tabEls[UI.tab];w=r.width;if(under)under.getAnimations().forEach(a=>a.cancel());});
+  dev.addEventListener('pointerdown',e=>{if(!UI.stack.length||UI.overlay||UI.bp!=='m')return;const r=dev.getBoundingClientRect();if(r.right-e.clientX>24)return;act=true;sx=e.clientX;sy=e.clientY;el=UI.stack[UI.stack.length-1].el;under=UI.stack.length>1?UI.stack[UI.stack.length-2].el:UI.tabEls[UI.tab];w=r.width;if(under)under.getAnimations().forEach(a=>a.cancel());});
   dev.addEventListener('pointermove',e=>{if(!act)return;const dx=Math.max(0,sx-e.clientX);if(Math.abs(e.clientY-sy)>40&&dx<20){act=false;el.style.transform='';return;}el.style.transform=`translateX(${-dx}px)`;if(under)under.style.transform=`translateX(${28-28*dx/w}%)`;});
   const end=e=>{if(!act)return;act=false;const dx=Math.max(0,sx-e.clientX);el.style.transform='';if(under)under.style.transform='';if(dx>w/3)pop();else if(under)under.animate([{transform:'translateX(28%)'},{transform:'translateX(28%)'}],{duration:1,fill:'forwards'});};
   dev.addEventListener('pointerup',end);dev.addEventListener('pointercancel',end);
@@ -176,7 +183,7 @@ function sheet(title,bodyFn,{left='انصراف',right=null,onRight=null,onClose
   sh.querySelector('.l').addEventListener('click',close);
   if(right)sh.querySelector('.r').addEventListener('click',()=>{const r=onRight?onRight(api):true;if(r!==false)close();});
   // drag to dismiss
-  let y0=0,dy=0,drag=false;const down=e=>{drag=true;y0=e.clientY;sh.style.transition='none';};
+  let y0=0,dy=0,drag=false;const down=e=>{if(UI.bp&&UI.bp!=='m')return;drag=true;y0=e.clientY;sh.style.transition='none';};
   const move=e=>{if(!drag)return;dy=Math.max(0,e.clientY-y0);sh.style.transform=`translateY(${dy}px)`;};
   const up=()=>{if(!drag)return;drag=false;sh.style.transition='';sh.style.transform='';if(dy>110)close();dy=0;};
   [sh.querySelector('.grab'),sh.querySelector('.sh .t')].forEach(h=>h.addEventListener('pointerdown',down));
@@ -209,7 +216,7 @@ const navBar=(title,{trail=null,trailAct='',left=null,leftAct='',right=null,righ
  `<div class="top-safe"></div><div class="nav"><button class="gbtn" data-act="back" aria-label="بازگشت">${ic('chevR')}</button><div class="t">${title}</div>${trail?`<button class="gbtn" data-act="${trailAct}" style="justify-self:end">${ic(trail)}</button>`:'<span></span>'}</div>`;
 const rootHdr=(title,btns=[])=>`<div class="top-safe"></div><div class="hdr"><div class="title">${title}</div>${btns.map(([i,a,badge])=>`<button class="gbtn" data-act="${a}">${ic(i)}${badge?'<i class="badge"></i>':''}</button>`).join('')}</div>`;
 const secH=(t,act,actLabel)=>`<div class="sec"><div class="h2">${t}</div>${act?`<button class="link" data-act="${act}">${actLabel||'همه'}${ic('chevL','')}</button>`:''}</div>`;
-const li=({icon,title,sub,val,valCls='',act='',chev=true,right='',danger=false})=>`<${act?'button':'div'} class="li" ${act?`data-act="${act}"`:''}>${icon?`<span class="tile">${ic(icon)}</span>`:''}<div class="grow"><div class="t1" ${danger?'style="color:var(--red)"':''}>${title}</div>${sub?`<div class="t2">${sub}</div>`:''}</div>${val!=null?`<span class="val ${valCls}">${val}</span>`:''}${right}${chev&&act?ic('chevL','chev'):''}</${act?'button':'div'}>`;
+const li=({icon,badge,title,sub,val,valCls='',act='',chev=true,right='',danger=false})=>`<${act?'button':'div'} class="li" ${act?`data-act="${act}"`:''}>${badge?chB(badge,34):icon?`<span class="tile">${ic(icon)}</span>`:''}<div class="grow"><div class="t1" ${danger?'style="color:var(--red)"':''}>${title}</div>${sub?`<div class="t2">${sub}</div>`:''}</div>${val!=null?`<span class="val ${valCls}">${val}</span>`:''}${right}${chev&&act?ic('chevL','chev'):''}</${act?'button':'div'}>`;
 const emptyV=(icon,title,msg,btn,btnAct,cls='',link,linkAct)=>`<div class="empty ${cls}"><div class="ec">${ic(icon)}</div><h3>${title}</h3><p>${msg}</p>${btn?`<button class="btn primary sm" style="margin-top:10px" data-act="${btnAct}">${btn}</button>`:''}${link?`<button class="textbtn" style="margin-top:6px" data-act="${linkAct}">${link}</button>`:''}</div>`;
 const seg=(items,sel,act)=>`<div class="seg" data-seg>${items.map((t,i)=>`<button class="${i===sel?'on':''}" data-act="${act}|${i}">${t}</button>`).join('')}<i class="knob" style="width:calc((100% - 4px)/${items.length});transform:translateX(calc(-100% * ${sel}))"></i></div>`;
 const chipsRow=(items,sel,act)=>`<div class="chips">${items.map((t,i)=>`<button class="chip ${i===sel||(Array.isArray(sel)&&sel.includes(i))?'on':''}" data-act="${act}|${i}">${t}</button>`).join('')}</div>`;
@@ -217,3 +224,12 @@ const stepper=(v,actMinus,actPlus)=>`<div class="stp"><button data-act="${actMin
 const tg=(on,act)=>`<button class="tg ${on?'on':''}" data-act="${act}" role="switch" aria-checked="${on}"></button>`;
 const stBadge=(stock)=>stock<=0?`<span class="st err">${ic('xc')}ناموجود</span>`:stock<=5?`<span class="st warn">${ic('alert')}${fa(stock)} عدد</span>`:`<span class="st ok">${ic('checkc')}${fa(stock)} عدد</span>`;
 function countUp(el,to,fmt=v=>fa(Math.round(v))){const from=0,t0=performance.now(),d=700;const f=t=>{const p=Math.min(1,(t-t0)/d);const e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(f);};requestAnimationFrame(f);}
+
+/* channel badges: marketplaces in their brand colour, the shop's own channels (website, in-store) with the shop logo */
+const CHB={dk:['#EF4056','bag'],snapp:['#16B364','zap'],insta:['ig','insta'],telegram:['#229ED9','send'],whatsapp:['#25D366','chat'],basalam:['#FF6A3D','store'],torob:['#E2335A','search']};
+const shopInitial=()=>{const w=((S&&S.user&&S.user.shop)||'الان').trim().split(/\s+/);return (w[w.length-1]||'ا')[0];};
+function chB(cid,size=28){const px=`width:${size}px;height:${size}px;`;
+  if(cid==='web'||cid==='store')return `<span class="chb shop" style="${px}font-size:${Math.round(size*.46)}px" title="${(SCH[cid]||{}).name||''}">${shopInitial()}<i class="chm">${ic(cid==='web'?'globe':'store')}</i></span>`;
+  const c=CHB[cid];if(!c)return `<span class="chb oth" style="${px}">${ic('dots')}</span>`;
+  return `<span class="chb ${c[0]==='ig'?'ig':''}" style="${px}${c[0]==='ig'?'':'background:'+c[0]}" title="${((typeof OCH!=='undefined'&&OCH[cid])||SCH[cid]||EXTRA_CH[cid]||{}).name||''}">${ic(c[1])}</span>`;}
+const CHC={dk:'#EF4056',snapp:'#16B364',insta:'#D62976',telegram:'#229ED9',whatsapp:'#25D366',basalam:'#FF6A3D',web:'var(--accent)',store:'var(--shop)',other:'var(--text3)'};
