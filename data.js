@@ -64,6 +64,9 @@ function changeText(c){const n=OCH[c.cid].name;if(c.kind==='new')return `افز�
 function saleTotal(s){const sub=s.items.reduce((a,i)=>a+i.price*i.qty,0);return Math.max(0,sub-(s.discount||0)+(s.extra||0));}
 function saleQty(s){return s.items.reduce((a,i)=>a+i.qty,0);}
 function lowStock(){const th=S.settings.low;return S.products.flatMap(p=>p.variants.filter(v=>v.stock<=th).map(v=>({p,v}))).sort((a,b)=>a.v.stock-b.v.stock);}
+const isNew=s=>s&&s.seen===false;
+function unseen(){return S.sales.filter(isNew);}
+function unseenChannels(){return [...new Set(unseen().map(s=>s.channel))];}
 function unread(){return S.notifs.filter(n=>!n.read).length;}
 function notify(type,title,body){S.notifs.unshift({id:uid(),t:Date.now(),type,title,body,read:false});}
 
@@ -110,6 +113,7 @@ function seed(){
   sales.sort((a,b)=>a.t-b.t).forEach(s=>s.no=++S.seq);
   sales[sales.length-9].status='cancelled';
   S.sales=sales.reverse();
+  S.sales.forEach((s,i)=>s.seen=i>=3); // the three newest orders arrived and have not been opened yet
   S.genAt=now;
   S.notifs=[
     {id:uid(),t:now-18e5,type:'err',title:'ارسال به اسنپ‌شاپ انجام نشد',body:'اتصال منقضی شده. یک بار دوباره وصل شوید.',read:false,act:'channel|snapp'},
@@ -151,14 +155,14 @@ function topUpSales(){
       for(let j=0;j<ni;j++){const p=withImg[Math.floor(Math.random()*withImg.length)];const v=p.variants[Math.floor(Math.random()*p.variants.length)];
         const price=OCH[ch]&&S.channels[ch]&&S.channels[ch].connected?(vPrice(p,v,ch)||p.price):p.price;
         items.push({pid:p.id,vid:v.id,qty:Math.random()<0.2?2:1,price});}
-      added.push({id:uid(),t:st,channel:ch,items,discount:Math.random()<0.12?50000:0,extra:0,buyer:'',status:'done',demo:true});
+      added.push({id:uid(),t:st,channel:ch,items,discount:Math.random()<0.12?50000:0,extra:0,buyer:'',status:'done',demo:true,seen:false});
     }
   }
   // never leave a day in the range empty (testing wants today and yesterday to have data)
   for(let ds=sod(from);ds<=now;ds+=DAY){const de=ds+DAY;const lo=Math.max(from,ds),hi=Math.min(now,de);if(hi-lo<6e4)continue;
     const has=S.sales.some(s=>s.t>=ds&&s.t<de)||added.some(s=>s.t>=ds&&s.t<de);if(has)continue;
     const n=2+Math.floor(Math.random()*3);for(let k=0;k<n;k++){const st=lo+Math.floor(Math.random()*(hi-lo));const p=withImg[Math.floor(Math.random()*withImg.length)];const v=p.variants[Math.floor(Math.random()*p.variants.length)];const ch=pick();
-      added.push({id:uid(),t:st,channel:ch,items:[{pid:p.id,vid:v.id,qty:1,price:OCH[ch]&&S.channels[ch]&&S.channels[ch].connected?(vPrice(p,v,ch)||p.price):p.price}],discount:0,extra:0,buyer:'',status:'done',demo:true});}}
+      added.push({id:uid(),t:st,channel:ch,items:[{pid:p.id,vid:v.id,qty:1,price:OCH[ch]&&S.channels[ch]&&S.channels[ch].connected?(vPrice(p,v,ch)||p.price):p.price}],discount:0,extra:0,buyer:'',status:'done',demo:true,seen:false});}}
   added.sort((a,b)=>a.t-b.t).forEach(s=>s.no=++S.seq);
   if(added.length){S.sales=S.sales.concat(added).sort((a,b)=>b.t-a.t);}
   S.genAt=now;save();return added.length;

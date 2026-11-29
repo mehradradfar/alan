@@ -9,22 +9,27 @@ function sumRange(f,t){let rev=0,n=0,q=0,c=0,pr=0;S.sales.forEach(s=>{if(s.t<f||
 const pctCh=(a,b)=>b?Math.round((a-b)/b*100):(a?100:0);
 const delta=(a,b,label='')=>{const p=pctCh(a,b);return `<span class="${p>=0?'up':'down'}">${p>=0?'↑':'↓'} ${fa(Math.abs(p))}٪${label?' <span class="muted" style="font-weight:325">'+label+'</span>':''}</span>`;};
 const dayLabels=n=>{const out=[];for(let i=n-1;i>=0;i--){const t=Date.now()-i*DAY;out.push(n<=7?(i===0?'امروز':dayName(t)):(i%5===0?fa(new Date(t).getDate()):''));}return out;};
-function chartH(vals,{type='bar',hi=-1,labels=[],metric='rev',wide=false,h=0}={}){
-  const W=360,H=160,n=vals.length,mx=Math.max(...vals,1)*1.12,bw=W/n,gap=n>12?2.5:12;
+function chartSvg(vals,{type='bar',hi=-1,wide=false,W=360,H=160}={}){
+  const n=vals.length,mx=Math.max(...vals,1)*1.12,bw=W/n,gap=n>12?2.5:12;
   const X=i=>W-(i+.5)*bw,Y=v=>H-(v/mx)*(H-8);
-  let g='';for(let k=1;k<=3;k++){const yy=(H-(H-8)*k/3).toFixed(1);g+=`<line x1="0" x2="${W}" y1="${yy}" y2="${yy}" stroke="var(--sep)" stroke-dasharray="2 4" stroke-width="1" vector-effect="non-scaling-stroke"/>`;}
-  if(type==='bar'){vals.forEach((v,i)=>{const h=Math.max(4,H-Y(v)),w=wide&&n<=12?bw*.34:Math.max(2,bw-gap);g+=`<rect class="cbar" x="${(X(i)-w/2).toFixed(1)}" y="${(H-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(7,w/2).toFixed(1)}" fill="${i===hi?'var(--accent)':'var(--fill2)'}" style="animation-delay:${Math.round(i*(n>12?10:45))}ms"/>`;});}
+  let g='';for(let k=1;k<=3;k++){const yy=(H-(H-8)*k/3).toFixed(1);g+=`<line x1="0" x2="${W}" y1="${yy}" y2="${yy}" stroke="var(--sep)" stroke-dasharray="2 4" stroke-width="1"/>`;}
+  if(type==='bar'){vals.forEach((v,i)=>{const h=Math.max(4,H-Y(v)),w=wide&&n<=12?Math.min(44,bw*.42):Math.max(2,Math.min(bw-gap,48));g+=`<rect class="cbar" x="${(X(i)-w/2).toFixed(1)}" y="${(H-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(wide?10:7,w/2).toFixed(1)}" fill="${i===hi?'var(--accent)':'var(--fill2)'}" style="animation-delay:${Math.round(i*(n>12?10:45))}ms"/>`;});}
   else{const pts=vals.map((v,i)=>[+X(i).toFixed(1),+Y(v).toFixed(1)]);let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=1;i<n;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];const cx=((x0+x1)/2).toFixed(1);d+=` C${cx},${y0} ${cx},${y1} ${x1},${y1}`;}
-    g+=`<defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".22"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs><path class="carea" d="${d} L${pts[n-1][0]},${H} L${pts[0][0]},${H}Z" fill="url(#lg)"/><path class="cline" d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke" pathLength="1000"/>`;
-    if(hi>=0)g+=`<circle class="cdot" cx="${pts[hi][0]}" cy="${pts[hi][1]}" r="4.5" fill="var(--bg)" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`;}
+    g+=`<defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".22"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs><path class="carea" d="${d} L${pts[n-1][0]},${H} L${pts[0][0]},${H}Z" fill="url(#lg)"/><path class="cline" d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" pathLength="1000"/>`;
+    if(hi>=0)g+=`<circle class="cdot" cx="${pts[hi][0]}" cy="${pts[hi][1]}" r="4.5" fill="var(--bg)" stroke="var(--accent)" stroke-width="2.5"/>`;}
   vals.forEach((v,i)=>g+=`<rect x="${(X(i)-bw/2).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}" fill="transparent" data-act="ctip|${i}"/>`);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="height:${H}px">${g}</svg>`;}
+function chartH(vals,{type='bar',hi=-1,labels=[],metric='rev',wide=false,h=0}={}){const H=h||160,n=vals.length;
   const lab=labels.length?`<div class="xl" style="grid-template-columns:repeat(${n},1fr)">${labels.map(l=>`<span>${l}</span>`).join('')}</div>`:'';
-  return `<div class="chart" data-vals="${vals.join(',')}" data-m="${metric}" style="position:relative"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${h||H}px">${g}</svg><div class="tip" style="opacity:0"></div></div>${lab}`;
-}
-A.ctip=(i,t)=>{i=+i;const ch=t.closest('.chart');const vals=ch.dataset.vals.split(',').map(Number);const W=360,H=160,n=vals.length,mx=Math.max(...vals,1)*1.12,bw=W/n;
+  return `<div class="chart" data-vals="${vals.join(',')}" data-m="${metric}" data-type="${type}" data-hi="${hi}" data-wide="${wide?1:''}" data-w="360" data-h="${H}" style="position:relative">${chartSvg(vals,{type,hi,wide,W:360,H})}<div class="tip" style="opacity:0"></div></div>${lab}`;}
+/* redraw each chart at the width it actually has, so bars and corners never stretch */
+function fitCharts(root){(root||document).querySelectorAll('.chart').forEach(ch=>{const cs=getComputedStyle(ch);const w=Math.round(ch.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0));if(w<40||Math.abs(w-(+ch.dataset.w||0))<2)return;
+  const svg=ch.querySelector('svg');if(!svg)return;svg.outerHTML=chartSvg(ch.dataset.vals.split(',').map(Number),{type:ch.dataset.type,hi:+ch.dataset.hi,wide:!!ch.dataset.wide,W:w,H:+ch.dataset.h||160});ch.dataset.w=w;});}
+window.addEventListener('resize',()=>fitCharts());
+A.ctip=(i,t)=>{i=+i;const ch=t.closest('.chart');const vals=ch.dataset.vals.split(',').map(Number);const W=+ch.dataset.w||360,H=+ch.dataset.h||160,n=vals.length,mx=Math.max(...vals,1)*1.12,bw=W/n;
   const X=W-(i+.5)*bw,Y=H-(vals[i]/mx)*(H-8);const svg=ch.querySelector('svg');const r=svg.getBoundingClientRect(),cr=ch.getBoundingClientRect();
   const tip=ch.querySelector('.tip');tip.textContent=ch.dataset.m==='orders'?fa(vals[i])+' سفارش':toman(vals[i]);
-  tip.style.right=(cr.right-(r.left+X/W*r.width))+'px';tip.style.top=(Y/H*r.height+(r.top-cr.top)-8)+'px';tip.style.opacity=1;
+  const zk=cr.width/(ch.offsetWidth||cr.width)||1;tip.style.right=((cr.right-(r.left+X/W*r.width))/zk)+'px';tip.style.top=((Y/H*r.height+(r.top-cr.top))/zk-8)+'px';tip.style.opacity=1;
   $$('.cbar',ch).forEach((b,k)=>b.setAttribute('fill',k===i?'var(--accent)':'var(--fill2)'));
   const dot=$('.cdot',ch);if(dot){dot.setAttribute('cx',X);dot.setAttribute('cy',Y);}
   haptic();clearTimeout(ch._t);ch._t=setTimeout(()=>tip.style.opacity=0,2200);};
@@ -53,6 +58,7 @@ TABS.home=()=>{
       ${kpiCard({tint:'green',icon:'up',label:'سود خالص',val:td.pr,b:yd.pr})}
       ${kpiCard({tint:'orange',icon:'tag',label:'میانگین هر سفارش',val:td.avg,b:yd.avg})}
     </div>
+    ${unseen().length?`<div style="padding-top:16px">${banner('bag',`${fa(unseen().length)} سفارش تازه`,`از ${chList()}`,'newOrders','دیدن','new')}</div>`:''}
     <div class="sec"><div class="h2">${({rev:'فروش',orders:'سفارش‌ها',profit:'سود خالص',avg:'میانگین هر سفارش'})[UI.hm]}<span class="muted small" style="font-weight:325"> · ۷ روز</span></div>
       <div class="vtog"><button class="${UI.ht==='bar'?'on':''}" data-act="ht|bar" aria-label="ستونی">${ic('chart')}</button><button class="${UI.ht==='line'?'on':''}" data-act="ht|line" aria-label="خطی">${ic('line')}</button></div></div>
     ${vals.some(v=>v)?chartH(vals,{type:UI.ht,hi:6,labels:dayLabels(7),metric:UI.hm}):`<div class="pad muted small" style="padding-block:28px;text-align:center">در ۷ روز اخیر فروشی ثبت نشده. بعد از اولین فروش، نمودار اینجا می‌آید.</div>`}
@@ -68,7 +74,8 @@ TABS.home=()=>{
 TABS.home.after=el=>kpiCount(el);
 A.hm=m=>{UI.hm=m;refresh();};A.ht=t=>{UI.ht=t;refresh();};
 function saleRow(s){const c=SCH[s.channel]||SCH.other;const cancelled=s.status!=='done';const p=P_(s.items[0].pid);
-  return `<button class="li" data-act="saleDetail|${s.id}">${thumbH(p,44)}<div class="grow"><div class="t1">${esc(p?p.name:'محصول حذف‌شده')}${s.items.length>1?`<span class="muted small"> +${fa(s.items.length-1)}</span>`:''}</div><div class="t2 chl">${chB(s.channel,18)}<span>${c.name} · ${sod(s.t)===sod(Date.now())?timeStr(s.t):ago(s.t)}</span></div></div><div style="text-align:left"><div class="price num" ${cancelled?'style="text-decoration:line-through;color:var(--text3)"':''}>${money(saleTotal(s))}</div>${cancelled?'<span class="st err">لغوشده</span>':''}</div></button>`;}
+  const nw=isNew(s);
+  return `<button class="li ${nw?'snew':''}" data-act="saleDetail|${s.id}">${thumbH(p,44)}<div class="grow"><div class="t1">${esc(p?p.name:'محصول حذف‌شده')}${s.items.length>1?`<span class="muted small"> +${fa(s.items.length-1)}</span>`:''}</div><div class="t2 chl">${chB(s.channel,18)}<span>${c.name} · ${sod(s.t)===sod(Date.now())?timeStr(s.t):ago(s.t)}</span></div></div><div style="text-align:left"><div class="price num" ${cancelled?'style="text-decoration:line-through;color:var(--text3)"':''}>${money(saleTotal(s))}</div>${cancelled?'<span class="st err">لغوشده</span>':nw?'<span class="npill">تازه</span>':''}</div></button>`;}
 
 /* ===== PRODUCTS ===== */
 Object.assign(UI,{pq:'',pcat:-1,pview:'merged',psort:0,pstock:0,pch:''});

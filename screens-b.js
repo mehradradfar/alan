@@ -8,7 +8,7 @@ TABS.reports=()=>{
   const byCh={};inR.forEach(s=>byCh[s.channel]=(byCh[s.channel]||0)+saleTotal(s));const chs=Object.entries(byCh).sort((a,b)=>b[1]-a[1]);
   const byP={};inR.forEach(s=>s.items.forEach(i=>{const o=byP[i.pid]=byP[i.pid]||{q:0,r:0};o.q+=i.qty;o.r+=i.qty*i.price;}));const tops=Object.entries(byP).sort((a,b)=>b[1].q-a[1].q).slice(0,5);
   const recent=S.sales.filter(s=>s.t>=from).slice(0,5);const lab=['امروز','۷ روز اخیر','۳۰ روز اخیر'][UI.rp];
-  return `${rootHdr('گزارش',[['list','sales']])}<div class="scroll">
+  return `${rootHdr('گزارش',[['list','sales',unseen().length>0]])}<div class="scroll">
     ${chipsRow(['امروز','۷ روز','۳۰ روز'],UI.rp,'rp')}
     <div class="stagger">
     <div class="pad" style="padding-top:18px"><div class="muted small">فروش ${lab}</div><div class="bignum num"><span data-count="${cur.rev}">${money(cur.rev)}</span><small>تومان</small></div><div class="small" style="font-weight:600">${delta(cur.rev,prev.rev,days===1?'نسبت به دیروز':'نسبت به دوره قبل')}</div></div>
@@ -29,27 +29,36 @@ TABS.reports=()=>{
 };
 TABS.reports.after=el=>{const e=$('.bignum [data-count]',el);if(e)countUp(e,+e.dataset.count,v=>money(v));$$('.kpi [data-count]',el).forEach(x=>{const sc=+x.dataset.sc||1;countUp(x,+x.dataset.count,v=>x.dataset.f==='n'?fa(Math.round(v)):cmpNum(v,sc));});};
 A.rp=i=>{UI.rp=+i;refresh();};A.rt=t=>{UI.rt=t;refresh();};A.rm=i=>{UI.rm=+i?'orders':'rev';refresh();};
-A.salesCancelled=()=>{UI.sf=3;push(SalesScreen,{});};
+A.salesCancelled=()=>{UI.sf=4;UI.sq2='';A.sales();};
 
 /* ===== SALES LIST ===== */
 UI.sf=0;UI.sq2='';
-const SF=['همه','حضوری','آنلاین','لغوشده'];
+const SF=['همه','تازه','حضوری','آنلاین','لغوشده'];
+const sfLabels=()=>{const n=unseen().length;return SF.map((l,i)=>i===1&&n?`تازه · ${fa(n)}`:l);};
+const chList=()=>{const l=unseenChannels().map(c=>(SCH[c]||SCH.other).name);return l.length>2?l.slice(0,2).join('، ')+' و '+fa(l.length-2)+' کانال دیگر':l.join(' و ');};
+function newNoteH(){const n=unseen().length;if(!n)return '';const names=chList();
+  return `<div class="nnote"><span class="nni">${ic('bell')}</span><div class="grow"><b>${fa(n)} سفارش تازه</b><span>${names} · هنوز بازشان نکرده‌اید</span></div><button class="btn sm ${UI.sf===1?'gray':'primary'}" data-act="sfNew">${UI.sf===1?'همه سفارش‌ها':'دیدن تازه‌ها'}</button><button class="textbtn" data-act="seenAll">دیده شد</button></div>`;}
+A.sfNew=()=>{UI.sf=UI.sf===1?0:1;refresh();};
+A.seenAll=()=>{S.sales.forEach(s=>{if(s.seen===false)s.seen=true;});save();if(UI.sf===1)UI.sf=0;refresh();toast('همه سفارش‌ها دیده شد','','ok');};
+A.newOrders=()=>{UI.sf=1;UI.sq2='';A.sales();};
 function salesListH(){let l=S.sales;const q=UI.sq2.trim();
-  if(UI.sf===1)l=l.filter(s=>MANUAL.includes(s.channel)&&s.status==='done');if(UI.sf===2)l=l.filter(s=>OCH[s.channel]&&s.status==='done');if(UI.sf===3)l=l.filter(s=>s.status!=='done');
+  if(UI.sf===1)l=l.filter(isNew);if(UI.sf===2)l=l.filter(s=>MANUAL.includes(s.channel)&&s.status==='done');if(UI.sf===3)l=l.filter(s=>OCH[s.channel]&&s.status==='done');if(UI.sf===4)l=l.filter(s=>s.status!=='done');
   if(q)l=l.filter(s=>String(s.no).includes(q.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))||s.items.some(i=>{const p=P_(i.pid);return p&&p.name.includes(q);})||(s.buyer||'').includes(q));
   if(!S.sales.length)return emptyV('bag','هنوز فروشی ندارید','فروش حضوری یا آنلاین را ثبت کنید تا اینجا ببینید.','ثبت فروش','sale');
-  if(!l.length)return emptyV(q?'search':'bag',q?'چیزی پیدا نشد':'موردی نیست',q?'شماره فروش یا نام کالا را دوباره بنویسید.':UI.sf===3?'فروش لغوشده‌ای ندارید.':'در این دسته فروشی نیست.');
-  if(desk()&&typeof salesTblH==='function')return salesTblH(l);
+  if(!l.length)return emptyV(q?'search':'bag',q?'چیزی پیدا نشد':'موردی نیست',q?'شماره فروش یا نام کالا را دوباره بنویسید.':UI.sf===4?'فروش لغوشده‌ای ندارید.':UI.sf===1?'همه سفارش‌ها را دیده‌اید.':'در این دسته فروشی نیست.');
+  const note=q?'':newNoteH();
+  if(desk()&&typeof salesTblH==='function')return note+salesTblH(l);
   const g={};l.forEach(s=>{const d=sod(s.t);(g[d]=g[d]||[]).push(s);});
-  return Object.entries(g).sort((a,b)=>b[0]-a[0]).map(([d,ss])=>{d=+d;const lbl=d===sod(Date.now())?'امروز':d===sod(Date.now()-DAY)?'دیروز':`${dayFull(d)} ${dateStr(d)}`;const tot=ss.filter(s=>s.status==='done').reduce((a,s)=>a+saleTotal(s),0);
+  return note+Object.entries(g).sort((a,b)=>b[0]-a[0]).map(([d,ss])=>{d=+d;const lbl=d===sod(Date.now())?'امروز':d===sod(Date.now()-DAY)?'دیروز':`${dayFull(d)} ${dateStr(d)}`;const tot=ss.filter(s=>s.status==='done').reduce((a,s)=>a+saleTotal(s),0);
     return `<div class="dayh"><span>${lbl}</span><span class="num">${money(tot)}</span></div><div class="list">${ss.map(saleRow).join('')}</div>`;}).join('');}
-function SalesScreen(){return `${navBar('فروش‌ها',{trail:'plus',trailAct:'sale'})}<label class="search">${ic('search')}<input data-on="sq2" placeholder="شماره فروش، کالا یا خریدار" value="${esc(UI.sq2)}"></label>${chipsRow(SF,UI.sf,'sf')}<div class="scroll no-tab" id="sll" style="padding-top:6px">${salesListH()}</div>`;}
+function SalesScreen(){return `${navBar('فروش‌ها',{trail:'plus',trailAct:'sale'})}<label class="search">${ic('search')}<input data-on="sq2" placeholder="شماره فروش، کالا یا خریدار" value="${esc(UI.sq2)}"></label>${chipsRow(sfLabels(),UI.sf,'sf')}<div class="scroll no-tab" id="sll" style="padding-top:6px">${salesListH()}</div>`;}
 ON.sq2=v=>{UI.sq2=v;$('#sll').innerHTML=salesListH();};
 A.sf=i=>{UI.sf=+i;refresh();};
-A.sales=()=>{push(SalesScreen,{});};
+A.sales=()=>{if(UI.tab==='sales'&&!UI.stack.length){refresh();return;}switchTab('sales');};
+TABS.sales=()=>`${rootHdr('فروش‌ها',[['plus','sale']])}<label class="search">${ic('search')}<input data-on="sq2" placeholder="شماره فروش، کالا یا خریدار" value="${esc(UI.sq2)}"></label>${chipsRow(sfLabels(),UI.sf,'sf')}<div class="scroll" id="sll" style="padding-top:6px">${salesListH()}</div>`;
 
 /* ===== SALE DETAIL ===== */
-A.saleDetail=id=>push(SaleDetail,{id});
+A.saleDetail=id=>{const s=S.sales.find(x=>x.id===id);if(s&&s.seen===false){s.seen=true;save();}push(SaleDetail,{id});};
 function SaleDetail({id}){const s=S.sales.find(x=>x.id===id);if(!s)return navBar('فروش')+emptyV('bag','این فروش پیدا نشد','','بازگشت','back');
   const c=SCH[s.channel]||SCH.other;const done=s.status==='done';const sub=s.items.reduce((a,i)=>a+i.price*i.qty,0);
   return `${navBar('فروش #'+fa(s.no),{trail:'up',trailAct:'shareSale|'+id})}<div class="scroll no-tab">
@@ -125,7 +134,7 @@ ON.cartBuyer=v=>{S.cart.buyer=v;save();};
 ON.cartAmt=(v,k,t)=>{const n=parseNum(v);S.cart[k]=n;t.value=n?money(n):'';save();$('#csum').innerHTML=cartSumH();$('#cdone').innerHTML=`ثبت فروش · <span class="num">${money(cartTotal())}</span>`;};
 A.cartDone=()=>{const c=S.cart;for(const i of c.items){const v=V_(P_(i.pid),i.vid);if(i.qty>v.stock)return toast('موجودی کافی نیست',`${P_(i.pid).name}: فقط ${fa(v.stock)} عدد`,'err');}
   const b=$('#cdone');b.innerHTML='<i class="spin"></i>';b.disabled=true;
-  setTimeout(()=>{const s={id:uid(),no:++S.seq,t:Date.now(),channel:c.channel,items:c.items.map(i=>({...i})),discount:c.discount,extra:c.extra,buyer:c.buyer.trim(),status:'done'};
+  setTimeout(()=>{const s={id:uid(),no:++S.seq,t:Date.now(),channel:c.channel,items:c.items.map(i=>({...i})),discount:c.discount,extra:c.extra,buyer:c.buyer.trim(),status:'done',seen:true};
     s.items.forEach(i=>{V_(P_(i.pid),i.vid).stock-=i.qty;});S.sales.unshift(s);
     let auto=0;if(S.settings.autoStock&&online()){connectedCh().forEach(cid=>{if(S.channels[cid].status!=='ok')return;s.items.forEach(i=>{const sn=(S.synced[i.pid]||{})[cid];if(sn&&sn.stock[i.vid]!=null){const pp=P_(i.pid);sn.stock[i.vid]=vStock(pp,V_(pp,i.vid),cid);auto=1;}});});}
     s.items.forEach(i=>{const v=V_(P_(i.pid),i.vid);if(v.stock<=S.settings.low&&S.settings.notif)notify('warn',`موجودی ${P_(i.pid).name} ${v.opts.length?vLabel(v)+' ':''}${v.stock?'کم شد':'تمام شد'}`,v.stock?`${fa(v.stock)} عدد مانده.`:'برای فروش دوباره، موجودی را به‌روز کنید.');});

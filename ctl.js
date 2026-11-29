@@ -1,7 +1,7 @@
 /* ===== PROTOTYPE CONTROLLER (side panel next to the phone) ===== */
 const CTL_SECS=[
   ['ورود',[['ob:Welcome','خوش‌آمد'],['ob:Phone','شماره موبایل'],['ob:Otp','کد تأیید'],['ob:Shop','اطلاعات فروشگاه'],['ob:Channels','اتصال کانال‌ها'],['ob:Trial','دوره رایگان']]],
-  ['خانه و فروش',[['tab:home','خانه'],['SaleScreen','ثبت فروش'],['CartScreen','سبد فروش'],['SalesScreen','فهرست فروش‌ها'],['SaleDetail','جزئیات فروش'],['tab:reports','گزارش']]],
+  ['خانه و فروش',[['tab:home','خانه'],['SaleScreen','ثبت فروش'],['CartScreen','سبد فروش'],['tab:sales','فروش‌ها'],['SaleDetail','جزئیات فروش'],['tab:reports','گزارش']]],
   ['محصولات',[['tab:products','محصولات'],['ProductScreen','جزئیات محصول'],['AddProduct','محصول جدید'],['StockScreen','به‌روزرسانی موجودی'],['ScanScreen','اسکن بارکد'],['LowScreen','موجودی کم'],['CatsScreen','دسته‌بندی‌ها']]],
   ['همگام‌سازی کانال‌ها',[['SendScreen','ارسال تغییرات'],['PullScreen','دریافت از کانال‌ها'],['HistoryScreen','تاریخچه تغییرات'],['ChannelsScreen','کانال‌ها'],['StratScreen','قاعده‌های قیمت']]],
   ['پروفایل',[['tab:profile','پروفایل'],['PlansScreen','اشتراک'],['TeamScreen','تیم'],['SettingsScreen','تنظیمات'],['NotifScreen','اعلان‌ها'],['AIScreen','دستیار هوشمند']]],
@@ -16,8 +16,8 @@ const CTL_GO={
   'tab:home':()=>ctlScr('home'),'tab:products':()=>ctlScr('products'),'tab:reports':()=>ctlScr('reports'),'tab:profile':()=>ctlScr('profile'),
   SaleScreen:()=>ctlScr('home',A.sale),
   CartScreen:()=>ctlScr('home',()=>push(CartScreen,{}),()=>{if(!S.cart.items.length){const f=firstInStock();if(f)cartAdd(f.p.id,f.v.id,1);}}),
-  SalesScreen:()=>ctlScr('reports',()=>{UI.sf=0;UI.sq2='';push(SalesScreen,{});}),
-  SaleDetail:()=>ctlScr('reports',()=>push(SaleDetail,{id:S.sales[0].id}),()=>{if(!S.sales.length){toast('فروشی ثبت نشده','اول یک فروش ثبت کنید','err');return false;}}),
+  'tab:sales':()=>{UI.sf=0;UI.sq2='';ctlScr('sales');},SalesScreen:()=>{UI.sf=0;UI.sq2='';ctlScr('sales');},
+  SaleDetail:()=>ctlScr('sales',()=>push(SaleDetail,{id:S.sales[0].id}),()=>{if(!S.sales.length){toast('فروشی ثبت نشده','اول یک فروش ثبت کنید','err');return false;}}),
   ProductScreen:()=>ctlScr('products',()=>push(ProductScreen,{pid:S.products[0].id}),()=>{if(!S.products.length){toast('محصولی ندارید','اول یک محصول اضافه کنید','err');return false;}}),
   AddProduct:()=>ctlScr('products',A.addProduct),StockScreen:()=>ctlScr('products',A.stock),ScanScreen:()=>ctlScr('products',A.scan),
   LowScreen:()=>ctlScr('home',A.lowStock),CatsScreen:()=>ctlScr('profile',A.cats),
@@ -37,14 +37,25 @@ const CTL_GO={
 A.ctl=k=>{const f=CTL_GO[k];if(f){haptic();f();}$('.proto')&&$('.proto').classList.remove('ctl-open');};
 A.ctlBack=()=>{if(UI.overlay)UI.overlay.close();else if(UI.menu)closeMenu();else if(UI.stack.length)pop();};
 A.ctlOpen=()=>$('.proto').classList.toggle('ctl-open');
-/* preview size: auto fills the window (desktop layout on a computer), or a phone / tablet frame */
-UI.view=(()=>{try{return localStorage.getItem('alan-view')||'auto';}catch(e){return 'auto';}})();
-function applyView(){const pr=$('.proto');if(!pr)return;pr.classList.remove('view-auto','view-mobile','view-tablet');pr.classList.add('view-'+UI.view);requestAnimationFrame(()=>setBP());}
-A.view=v=>{UI.view=v;try{localStorage.setItem('alan-view',v);}catch(e){}applyView();};
+/* breakpoint toolbar: preview the app at any size; auto fills the window */
+const VIEWS=[['auto','خودکار',0,0],['390','موبایل',390,844],['768','تبلت',768,1024],['1266','دسکتاپ',1266,800],['1440','دسکتاپ بزرگ',1440,900]];
+UI.view=(()=>{let v='auto';try{v=localStorage.getItem('alan-view')||'auto';}catch(e){}return v==='mobile'?'390':v==='tablet'?'768':VIEWS.some(x=>x[0]===v)?v:'auto';})();
+const toolOn=()=>window.innerWidth>=700&&!matchMedia('(display-mode: standalone)').matches;
+function curView(){return toolOn()?(VIEWS.find(x=>x[0]===UI.view)||VIEWS[0]):VIEWS[0];}
+function applyView(){const pr=$('.proto');if(!pr)return;const v=curView();pr.classList.remove('view-auto','view-fixed','view-mobile','view-tablet','view-desk');
+  pr.classList.add(v[0]==='auto'?'view-auto':'view-fixed');if(v[0]==='390')pr.classList.add('view-mobile');else if(v[0]==='768')pr.classList.add('view-tablet');else if(v[2])pr.classList.add('view-desk');
+  pr.classList.toggle('has-tool',toolOn());fitView();requestAnimationFrame(()=>{fitView();setBP();ptoolRender();});}
+function fitView(){requestAnimationFrame(()=>typeof fitCharts==='function'&&fitCharts());const dev=$('#dev'),st=$('.stage');if(!dev||!st)return;const v=curView();
+  if(!v[2]){dev.style.width=dev.style.height=dev.style.transform='';UI.vscale=1;return;}
+  const k=Math.min(1,(st.clientWidth-40)/v[2],(st.clientHeight-32)/v[3]);UI.vscale=k;dev.style.width=v[2]+'px';dev.style.height=v[3]+'px';dev.style.transform=`translate(-50%,-50%) scale(${k.toFixed(4)})`;}
+window.addEventListener('resize',()=>{applyView();});
+function ptoolRender(){const t=$('.ptool');if(!t)return;const v=curView(),dev=$('#dev');const bpn={m:'موبایل',t:'تبلت',d:'دسکتاپ'}[UI.bp]||'';
+  const size=v[2]?`${fa(v[2])} × ${fa(v[3])}${UI.vscale<1?` · ${fa(Math.round(UI.vscale*100))}٪`:''}`:`عرض ${fa(dev?dev.clientWidth:0)}`;
+  t.innerHTML=`<button class="pt-ctl" data-act="ctlOpen">${ic('list')}<span>صفحه‌ها و حالت‌ها</span></button><span class="grow"></span><div class="pt-seg" role="group" aria-label="اندازه نمایش">${VIEWS.map(([k2,l,w2])=>`<button class="${UI.view===k2?'on':''}" data-act="view|${k2}" aria-pressed="${UI.view===k2}">${l}${w2?`<small class="num">${fa(w2)}</small>`:''}</button>`).join('')}</div><span class="grow"></span><span class="pt-size num">${size} · ${bpn}</span>`;}
+A.view=v=>{UI.view=v;try{localStorage.setItem('alan-view',v);}catch(e){}haptic();applyView();};
 function ctlKey(){if(UI.ob&&UI.ob.cur){const n=Object.keys(OBS).find(k=>OBS[k]===UI.ob.cur.fn);return 'ob:'+n;}const t=UI.stack[UI.stack.length-1];if(t){const n=t.fn.name;return n==='SendProgress'?'SendScreen':n==='SaleSuccess'?'SaleScreen':n==='PaySuccess'?'PlansScreen':n==='StrategyEdit'?'StratScreen':n==='ChannelScreen'?'ChannelsScreen':n==='VersionScreen'?'HistoryScreen':n==='VariantsScreen'?'ProductScreen':n;}return 'tab:'+UI.tab;}
 function ctlH(){const k=ctlKey();const th=S.settings.theme;
   return `<div class="ctl-head"><div class="ctl-brand">${LOGO.replace('class="logo-big"','class="ctl-logo"')}<div class="grow"><b>الان</b><span>نمونه کاربردی؛ همه دکمه‌ها کار می‌کنند</span></div><button class="ctl-x" data-act="ctlOpen" aria-label="بستن">${ic('x')}</button></div>
-    <div class="ctl-view"><span>نمایش</span><div class="ctl-seg">${[['auto','خودکار'],['mobile','موبایل'],['tablet','تبلت']].map(([k,l])=>`<button class="${UI.view===k?'on':''}" data-act="view|${k}">${l}</button>`).join('')}</div></div>
     <div class="ctl-ctrls"><button class="ctl-chip" data-act="ctlBack">${ic('chevR')}بازگشت</button><button class="ctl-chip" data-act="ctl|tab:home">${ic('home')}خانه</button><button class="ctl-chip" data-act="resetDemo">${ic('refresh')}بازنشانی</button></div></div>
   <div class="ctl-list">${CTL_SECS.map(([t,items])=>`<div class="ctl-sec">${t}</div>${items.map(([key,l])=>`<button class="ctl-item ${key.startsWith('e:')?'err':''}" data-act="ctl|${key}" aria-current="${key===k}">${key.startsWith('e:')?`<i class="ctl-dot"></i>`:''}${l}</button>`).join('')}`).join('')}
     <div class="ctl-sec">وضعیت‌ها</div>
@@ -55,7 +66,8 @@ function ctlH(){const k=ctlKey();const th=S.settings.theme;
   <div class="ctl-foot">کد تأیید آزمایشی: <b class="num">${fa('482915')}</b><br>برای بازگشت، از لبه راست صفحه بکشید.<br>داده‌ها فقط در همین مرورگر ذخیره می‌شوند.</div>`;}
 function mountCtl(){const st=$('.stage');if(!st||$('.proto'))return;const pr=document.createElement('div');pr.className='proto';st.parentNode.insertBefore(pr,st);
   const as=document.createElement('aside');as.className='ctl';as.setAttribute('aria-label','کنترل نمونه');pr.appendChild(as);pr.appendChild(st);
+  const tb=document.createElement('div');tb.className='ptool';pr.appendChild(tb);
   const hb=document.createElement('button');hb.className='ctl-tab';hb.dataset.act='ctlOpen';hb.setAttribute('aria-label','کنترل نمونه');hb.innerHTML=ic('list');pr.appendChild(hb);
-  let sig='';const upd=()=>{const s=[ctlKey(),!!UI.fakeOff,S.sub.left<=5,S.settings.theme,UI.view,UI.bp].join('|');if(s===sig)return;sig=s;const y=($('.ctl-list',as)||{}).scrollTop||0;as.innerHTML=ctlH();const l=$('.ctl-list',as);l.scrollTop=y;
+  let sig='';const upd=()=>{const s=[ctlKey(),!!UI.fakeOff,S.sub.left<=5,S.settings.theme,UI.view,UI.bp,UI.vscale,$('#dev')&&$('#dev').clientWidth].join('|');if(s===sig)return;ptoolRender();sig=s;const y=($('.ctl-list',as)||{}).scrollTop||0;as.innerHTML=ctlH();const l=$('.ctl-list',as);l.scrollTop=y;
     const cur=$('.ctl-item[aria-current="true"]',as);if(cur){const r=cur.getBoundingClientRect(),lr=l.getBoundingClientRect();if(r.top<lr.top||r.bottom>lr.bottom)cur.scrollIntoView({block:'nearest'});}};
   applyView();upd();setInterval(upd,250);}

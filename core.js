@@ -89,7 +89,7 @@ function shell(){
     <nav class="tabbar" id="tabbar" aria-label="منوی اصلی">
       <button class="tb-fab" id="fab" aria-label="افزودن">${ic('plus')}</button>
       <div class="tb-main">
-        ${[['home','خانه','home'],['products','محصولات','box'],['reports','گزارش','chart'],['profile','پروفایل','user']].map(([k,l,i])=>`<button class="tb-item" data-tab="${k}">${ic(i)}<span>${l}</span></button>`).join('')}
+        ${[['home','خانه','home'],['products','محصولات','box'],['sales','فروش‌ها','doc'],['reports','گزارش','chart'],['profile','پروفایل','user']].map(([k,l,i])=>`<button class="tb-item" data-tab="${k}">${ic(i)}<span>${l}</span></button>`).join('')}
       </div>
     </nav>
     <div class="offline" id="offline">${'اینترنت وصل نیست؛ تغییرها بعداً ارسال می‌شوند.'}</div>
@@ -125,7 +125,7 @@ function switchTab(k){
   renderInto(el,TABS[k]);
   Object.entries(UI.tabEls).forEach(([kk,e])=>{if(kk===k){e.style.display='flex';if(prev!==k){e.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.32,.72,0,1)'});}}else e.style.display='none';});
 }
-function renderInto(el,fn,params){const sc=el.querySelector('.scroll');const top=sc?sc.scrollTop:0;el.innerHTML=fn(params||{});const ns=el.querySelector('.scroll');if(ns&&el.dataset.keep)ns.scrollTop=top;el.dataset.keep='1';fn.after&&fn.after(el,params||{});}
+function renderInto(el,fn,params){const sc=el.querySelector('.scroll');const top=sc?sc.scrollTop:0;el.innerHTML=fn(params||{});const ns=el.querySelector('.scroll');if(ns&&el.dataset.keep)ns.scrollTop=top;el.dataset.keep='1';if(typeof fitCharts==='function'){fitCharts(el);requestAnimationFrame(()=>fitCharts(el));}fn.after&&fn.after(el,params||{});}
 
 /* ---------- stack navigation (RTL push from left) ---------- */
 function push(fn,params={},opts={}){
@@ -228,7 +228,9 @@ function countUp(el,to,fmt=v=>fa(Math.round(v))){const from=0,t0=performance.now
 /* channel badges: marketplaces in their brand colour, the shop's own channels (website, in-store) with the shop logo */
 const CHB={dk:['#EF4056','bag'],snapp:['#16B364','zap'],insta:['ig','insta'],telegram:['#229ED9','send'],whatsapp:['#25D366','chat'],basalam:['#FF6A3D','store'],torob:['#E2335A','search']};
 const shopInitial=()=>{const w=((S&&S.user&&S.user.shop)||'الان').trim().split(/\s+/);return (w[w.length-1]||'ا')[0];};
+const CH_LOGO={}; // e.g. {snapp:'img/ch/snapp.svg',whatsapp:'img/ch/whatsapp.svg'} once the official files are added
 function chB(cid,size=28){const px=`width:${size}px;height:${size}px;`;
+  if(CH_LOGO[cid])return `<span class="chb img" style="${px}"><img src="${CH_LOGO[cid]}" alt="${((typeof OCH!=='undefined'&&OCH[cid])||SCH[cid]||{}).name||''}"></span>`;
   if(cid==='web'||cid==='store')return `<span class="chb shop" style="${px}font-size:${Math.round(size*.46)}px" title="${(SCH[cid]||{}).name||''}">${shopInitial()}<i class="chm">${ic(cid==='web'?'globe':'store')}</i></span>`;
   const c=CHB[cid];if(!c)return `<span class="chb oth" style="${px}">${ic('dots')}</span>`;
   return `<span class="chb ${c[0]==='ig'?'ig':''}" style="${px}${c[0]==='ig'?'':'background:'+c[0]}" title="${((typeof OCH!=='undefined'&&OCH[cid])||SCH[cid]||EXTRA_CH[cid]||{}).name||''}">${ic(c[1])}</span>`;}
