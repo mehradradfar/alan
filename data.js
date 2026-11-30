@@ -102,7 +102,7 @@ function seed(){
   for(let d=29;d>=0;d--){
     const n=2+Math.floor(r()*5)+(d%7===2?3:0);
     for(let k=0;k<n;k++){
-      const s0=new Date(now).setHours(0,0,0,0);const t=d===0?s0+Math.floor(r()*Math.max(1,now-s0)):now-d*DAY-Math.floor(r()*10*36e5)-36e5;
+      const t=now-d*DAY-Math.floor(r()*10*36e5)-(d===0?0:36e5);
       if(t>now)continue;
       const items=[];const ni=1+(r()<.3?1:0);
       for(let j=0;j<ni;j++){const p=products[Math.floor(r()*5)];const v=p.variants[Math.floor(r()*p.variants.length)];const c=pickCh();items.push({pid:p.id,vid:v.id,qty:r()<.2?2:1,price:p.price,_c:c});}
@@ -118,7 +118,7 @@ function seed(){
   S.notifs=[
     {id:uid(),t:now-18e5,type:'err',title:'ارسال به اسنپ‌شاپ انجام نشد',body:'اتصال منقضی شده. یک بار دوباره وصل شوید.',read:false,act:'channel|snapp'},
     {id:uid(),t:now-36e5*3,type:'warn',title:'موجودی تی‌شرت سفید XL تمام شد',body:'برای فروش دوباره، موجودی را به‌روز کنید.',read:false,act:'product|p1'},
-    {id:uid(),t:now-36e5*20,type:'ok',title:'۳ فروش جدید از دیجی‌کالا',body:'موجودی خودکار کم شد.',read:true,act:'tab|reports'},
+    {id:uid(),t:now-36e5*20,type:'ok',title:'۳ سفارش جدید از دیجی‌کالا',body:'موجودی خودکار کم شد.',read:true,act:'tab|reports'},
     {id:uid(),t:now-DAY*2,type:'info',title:'۶ روز از اشتراک باقی مانده',body:'برای قطع‌نشدن همگام‌سازی، تمدید کنید.',read:true,act:'plans'}
   ];
   S.versions=[

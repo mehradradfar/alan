@@ -1,10 +1,10 @@
 /* ===== PROTOTYPE CONTROLLER (side panel next to the phone) ===== */
 const CTL_SECS=[
   ['ورود',[['ob:Welcome','خوش‌آمد'],['ob:Phone','شماره موبایل'],['ob:Otp','کد تأیید'],['ob:Shop','اطلاعات فروشگاه'],['ob:Channels','اتصال کانال‌ها'],['ob:Trial','دوره رایگان']]],
-  ['خانه و فروش',[['tab:home','خانه'],['SaleScreen','ثبت فروش'],['CartScreen','سبد فروش'],['tab:sales','فروش‌ها'],['SaleDetail','جزئیات فروش'],['tab:me','پروفایل']]],
-  ['محصولات',[['tab:products','محصولات'],['ProductScreen','جزئیات محصول'],['AddProduct','محصول جدید'],['StockScreen','به‌روزرسانی موجودی'],['ScanScreen','اسکن بارکد'],['LowScreen','موجودی کم']]],
-  ['همگام‌سازی کانال‌ها',[['SendScreen','ارسال تغییرات'],['PullScreen','دریافت از کانال‌ها']]],
-  ['فروشگاه',[['tab:store','فروشگاه'],['ChannelsScreen','کانال‌ها'],['StratScreen','قاعده‌های قیمت'],['HistoryScreen','تاریخچه تغییرات'],['CatsScreen','دسته‌بندی‌ها'],['PlansScreen','اشتراک'],['TeamScreen','تیم'],['SettingsScreen','تنظیمات'],['NotifScreen','اعلان‌ها'],['AIScreen','دستیار هوشمند']]],
+  ['خانه و فروش',[['tab:home','خانه'],['SaleScreen','ثبت فروش'],['CartScreen','سبد فروش'],['tab:sales','فروش‌ها'],['SaleDetail','جزئیات فروش'],['tab:reports','گزارش']]],
+  ['محصولات',[['tab:products','محصولات'],['ProductScreen','جزئیات محصول'],['AddProduct','محصول جدید'],['StockScreen','به‌روزرسانی موجودی'],['ScanScreen','اسکن بارکد'],['LowScreen','موجودی کم'],['CatsScreen','دسته‌بندی‌ها']]],
+  ['همگام‌سازی کانال‌ها',[['SendScreen','ارسال تغییرات'],['PullScreen','دریافت از کانال‌ها'],['HistoryScreen','تاریخچه تغییرات'],['ChannelsScreen','کانال‌ها'],['StratScreen','قاعده‌های قیمت']]],
+  ['پروفایل',[['tab:profile','پروفایل'],['PlansScreen','اشتراک'],['TeamScreen','تیم'],['SettingsScreen','تنظیمات'],['NotifScreen','اعلان‌ها'],['AIScreen','دستیار هوشمند']]],
   ['خالی و خطا',[['e:search','جستجوی بی‌نتیجه'],['e:cart','سبد خالی'],['e:send','ارسال ناموفق'],['e:phone','شماره نادرست'],['e:otp','کد تأیید اشتباه'],['e:empty','فروشگاه خالی']]]
 ];
 function ctlLeaveOb(){if(UI.ob){S.onboarded=true;save();clearInterval(UI._otT);const ob=$('#ob');UI.ob=null;if(ob)ob.remove();Object.values(UI.tabEls).forEach(e=>e.dataset.stale='1');}}
@@ -13,17 +13,17 @@ function ctlScr(tab,fn,prep){ctlLeaveOb();ctlClear();switchTab(tab);setTimeout((
 function ctlOb(n,then){ctlClear();if(!UI.ob)showOnboarding();if(['Otp','Shop','Channels','Trial'].includes(n)&&!/^09\d{9}$/.test(UI.ob.phone))UI.ob.phone='09123456789';if(n!=='Welcome'||UI.ob.cur.fn!==OBS.Welcome)obGo(OBS[n],1);if(then)setTimeout(then,520);}
 const firstInStock=()=>{const p=S.products.find(p=>totalStock(p)>0);return p?{p,v:p.variants.find(v=>v.stock>0)}:null;};
 const CTL_GO={
-  'tab:home':()=>ctlScr('home'),'tab:products':()=>ctlScr('products'),'tab:store':()=>ctlScr('store'),'tab:me':()=>ctlScr('home',A.me),'tab:reports':()=>ctlScr('home'),'tab:profile':()=>ctlScr('home',A.me),
+  'tab:home':()=>ctlScr('home'),'tab:products':()=>ctlScr('products'),'tab:reports':()=>ctlScr('reports'),'tab:profile':()=>ctlScr('profile'),
   SaleScreen:()=>ctlScr('home',A.sale),
   CartScreen:()=>ctlScr('home',()=>push(CartScreen,{}),()=>{if(!S.cart.items.length){const f=firstInStock();if(f)cartAdd(f.p.id,f.v.id,1);}}),
   'tab:sales':()=>{UI.sf=0;UI.sq2='';ctlScr('sales');},SalesScreen:()=>{UI.sf=0;UI.sq2='';ctlScr('sales');},
   SaleDetail:()=>ctlScr('sales',()=>push(SaleDetail,{id:S.sales[0].id}),()=>{if(!S.sales.length){toast('فروشی ثبت نشده','اول یک فروش ثبت کنید','err');return false;}}),
   ProductScreen:()=>ctlScr('products',()=>push(ProductScreen,{pid:S.products[0].id}),()=>{if(!S.products.length){toast('محصولی ندارید','اول یک محصول اضافه کنید','err');return false;}}),
   AddProduct:()=>ctlScr('products',A.addProduct),StockScreen:()=>ctlScr('products',A.stock),ScanScreen:()=>ctlScr('products',A.scan),
-  LowScreen:()=>ctlScr('home',A.lowStock),CatsScreen:()=>ctlScr('store',A.cats),
-  SendScreen:()=>ctlScr('home',()=>push(SendScreen,{})),PullScreen:()=>ctlScr('store',A.pull),HistoryScreen:()=>ctlScr('store',A.history),
-  ChannelsScreen:()=>ctlScr('store',A.channels),StratScreen:()=>ctlScr('store',A.strategies),
-  PlansScreen:()=>ctlScr('store',A.plans),TeamScreen:()=>ctlScr('store',A.team),SettingsScreen:()=>ctlScr('store',A.settings),
+  LowScreen:()=>ctlScr('home',A.lowStock),CatsScreen:()=>ctlScr('profile',A.cats),
+  SendScreen:()=>ctlScr('home',()=>push(SendScreen,{})),PullScreen:()=>ctlScr('profile',A.pull),HistoryScreen:()=>ctlScr('profile',A.history),
+  ChannelsScreen:()=>ctlScr('profile',A.channels),StratScreen:()=>ctlScr('profile',A.strategies),
+  PlansScreen:()=>ctlScr('profile',A.plans),TeamScreen:()=>ctlScr('profile',A.team),SettingsScreen:()=>ctlScr('profile',A.settings),
   NotifScreen:()=>ctlScr('home',A.notifs),AIScreen:()=>ctlScr('home',A.ai),
   'e:search':()=>{UI.pq='کت چرمی';UI.pcat=-1;UI.pstock=0;UI.pch='';ctlScr('products');},
   'e:cart':()=>ctlScr('home',()=>push(CartScreen,{}),()=>{S.cart.items=[];save();}),
