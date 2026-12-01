@@ -4,7 +4,7 @@ const OCH={ // online channels (synced)
   dk:{name:'دیجی‌کالا',icon:'bag',desc:'بازار آنلاین'},
   snapp:{name:'اسنپ‌شاپ',icon:'zap',desc:'بازار آنلاین'}
 };
-const EXTRA_CH={basalam:{name:'باسلام',icon:'store',desc:'بازار آنلاین محصولات ایرانی'},torob:{name:'ترب',icon:'search',desc:'به‌زودی',soon:true}};
+const EXTRA_CH={basalam:{name:'باسلام',icon:'store',desc:'بازار آنلاین محصولات ایرانی'},torob:{name:'ترب',icon:'search',desc:'موتور جستجو و مقایسه قیمت',soon:true}};
 const SCH={ // where a sale happened
   store:{name:'حضوری',icon:'store'},insta:{name:'اینستاگرام',icon:'insta'},telegram:{name:'تلگرام',icon:'send'},whatsapp:{name:'واتس‌اپ',icon:'chat'},
   web:{name:'وب‌سایت',icon:'globe'},dk:{name:'دیجی‌کالا',icon:'bag'},snapp:{name:'اسنپ‌شاپ',icon:'zap'},other:{name:'دیگر',icon:'dots'}
@@ -39,7 +39,8 @@ function stratDesc(st){if(!st.pct)return 'همان قیمت پایه';return `${
 /* per-variant channel settings: v.ch[cid] = {price: separate price|null, stock: sellable cap|null, off: bool} */
 const vch=(v,cid)=>(v.ch&&v.ch[cid])||{};
 function setVch(v,cid,patch){v.ch=v.ch||{};v.ch[cid]={...vch(v,cid),...patch};}
-function vPrice(p,v,cid){const o=vch(v,cid);if(o.price)return o.price;return chPrice(p,cid);}
+const vBase=(p,v)=>(v&&v.price)||p.price;
+function vPrice(p,v,cid){const o=vch(v,cid);if(o.price)return o.price;const c=p.ch[cid];if(!c||!c.on)return null;if(c.price)return c.price;return applyStr(vBase(p,v),strat(S.channels[cid].strategy));}
 function vOn(p,v,cid){return !!(p.ch[cid]&&p.ch[cid].on)&&!vch(v,cid).off;}
 function vStock(p,v,cid){if(!vOn(p,v,cid))return 0;const o=vch(v,cid);return o.stock!=null?Math.min(o.stock,v.stock):v.stock;}
 function snapOf(p,cid){return {price:chPrice(p,cid),vp:Object.fromEntries(p.variants.map(v=>[v.id,vPrice(p,v,cid)])),stock:Object.fromEntries(p.variants.map(v=>[v.id,vStock(p,v,cid)]))};}
@@ -60,10 +61,13 @@ function changesFor(p){
 function pendingAll(){return S.products.map(p=>({p,ch:changesFor(p)})).filter(x=>x.ch.length);}
 function pendingCount(){return pendingAll().length;}
 function chStatus(p,cid){const c=p.ch[cid];if(!c||!c.on)return 'off';if(S.channels[cid].status==='expired'&&changesFor(p).some(x=>x.cid===cid))return 'fail';return changesFor(p).some(x=>x.cid===cid)?'pending':'ok';}
-function changeText(c){const n=OCH[c.cid].name;if(c.kind==='new')return `افزودن به ${n}`;if(c.kind==='remove')return `حذف از ${n}`;if(c.kind==='price')return `قیمت ${n}: ${money(c.from)} ← ${money(c.to)}`;if(c.kind==='vprice')return `قیمت جدای تنوع در ${n}`;return `موجودی ${n}: ${fa(c.from)} ← ${fa(c.to)}`;}
+function changeText(c){const n=OCH[c.cid].name;if(c.kind==='vprice')return `قیمت تنوع‌ها در ${n}`;if(c.kind==='new')return `افزودن به ${n}`;if(c.kind==='remove')return `حذف از ${n}`;if(c.kind==='price')return `قیمت ${n}: ${money(c.from)} ← ${money(c.to)}`;if(c.kind==='vprice')return `قیمت جدای تنوع در ${n}`;return `موجودی ${n}: ${fa(c.from)} ← ${fa(c.to)}`;}
 function saleTotal(s){const sub=s.items.reduce((a,i)=>a+i.price*i.qty,0);return Math.max(0,sub-(s.discount||0)+(s.extra||0));}
 function saleQty(s){return s.items.reduce((a,i)=>a+i.qty,0);}
-function lowStock(){const th=S.settings.low;return S.products.flatMap(p=>p.variants.filter(v=>v.stock<=th).map(v=>({p,v}))).sort((a,b)=>a.v.stock-b.v.stock);}
+/* low-stock threshold: a number of items, or a percent of the stock after the last delivery (v.full); a product can override the store setting */
+function lowTh(p,v){const o=(p&&p.low)||{mode:S.settings.lowMode||'n',val:S.settings.lowMode==='pct'?S.settings.lowPct:S.settings.low};return o.mode==='pct'?Math.ceil((v.full||Math.max(v.stock,10))*o.val/100):o.val;}
+const isLow=(p,v)=>v.stock<=lowTh(p,v);
+function lowStock(){return S.products.flatMap(p=>p.variants.filter(v=>isLow(p,v)).map(v=>({p,v}))).sort((a,b)=>a.v.stock-b.v.stock);}
 const isNew=s=>s&&s.seen===false;
 function unseen(){return S.sales.filter(isNew);}
 function unseenChannels(){return [...new Set(unseen().map(s=>s.channel))];}
@@ -99,7 +103,7 @@ function seed(){
   const chW=[['store',30],['insta',22],['dk',18],['web',14],['telegram',8],['snapp',5],['whatsapp',3]];
   const pickCh=()=>{let x=r()*100;for(const [c,w] of chW){if((x-=w)<0)return c;}return 'store';};
   const sales=[];
-  for(let d=29;d>=0;d--){
+  for(let d=59;d>=0;d--){
     const n=2+Math.floor(r()*5)+(d%7===2?3:0);
     for(let k=0;k<n;k++){
       const t=now-d*DAY-Math.floor(r()*10*36e5)-(d===0?0:36e5);
@@ -111,14 +115,14 @@ function seed(){
     }
   }
   sales.sort((a,b)=>a.t-b.t).forEach(s=>s.no=++S.seq);
-  sales[sales.length-9].status='cancelled';
+  sales[sales.length-9].status='cancelled';sales[sales.length-40].status='cancelled';
   S.sales=sales.reverse();
   S.sales.forEach((s,i)=>s.seen=i>=3); // the three newest orders arrived and have not been opened yet
   S.genAt=now;
   S.notifs=[
     {id:uid(),t:now-18e5,type:'err',title:'ارسال به اسنپ‌شاپ انجام نشد',body:'اتصال منقضی شده. یک بار دوباره وصل شوید.',read:false,act:'channel|snapp'},
     {id:uid(),t:now-36e5*3,type:'warn',title:'موجودی تی‌شرت سفید XL تمام شد',body:'برای فروش دوباره، موجودی را به‌روز کنید.',read:false,act:'product|p1'},
-    {id:uid(),t:now-36e5*20,type:'ok',title:'۳ سفارش جدید از دیجی‌کالا',body:'موجودی خودکار کم شد.',read:true,act:'tab|reports'},
+    {id:uid(),t:now-36e5*20,type:'ok',title:'۳ فروش تازه از دیجی‌کالا',body:'موجودی خودکار کم شد.',read:true,act:'tab|reports'},
     {id:uid(),t:now-DAY*2,type:'info',title:'۶ روز از اشتراک باقی مانده',body:'برای قطع‌نشدن همگام‌سازی، تمدید کنید.',read:true,act:'plans'}
   ];
   S.versions=[

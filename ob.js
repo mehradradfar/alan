@@ -99,7 +99,7 @@ function boot(){S=load();
   if(S&&S.v===1){/* v1 demo shipped with pre-made pending changes; start clean */S.products.forEach(p=>{S.synced[p.id]={};Object.keys(S.channels).forEach(c=>{if(S.channels[c].connected&&OCH[c]&&p.ch[c]&&p.ch[c].on)S.synced[p.id][c]=snapOf(p,c);});});S.v=2;save();}
   if(!S||S.v!==2){seed();save();}
   if(S.sales.length&&!S.sales.some(s=>'seen' in s)){S.sales.forEach((s,i)=>s.seen=i>=3);save();}
-  topUpSales();regCh();applyTheme();shell();if(typeof mountCtl==='function')mountCtl();switchTab('home');if(!S.onboarded)showOnboarding();
+  if(typeof v3migrate==='function')v3migrate();topUpSales();regCh();applyTheme();shell();if(typeof mountCtl==='function')mountCtl();switchTab('home');if(!S.onboarded)showOnboarding();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&topUpSales()&&!UI.ob)refresh();});
   try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
 boot();

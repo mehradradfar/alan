@@ -52,8 +52,25 @@ mobile:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2
 card:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h3"/>',
 clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 flash:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
-eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
+eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+calendar:'<path d="M7 3v3M17 3v3M4 9.5h16"/><rect x="4" y="5" width="16" height="15.5" rx="3"/>',
+chevU:'<path d="m6 15 6-6 6 6"/>',
+sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+inbox:'<path d="M4 13.5 6.5 5h11l2.5 8.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/>',
+countc:'<rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/>',
+outc:'<path d="M12 4v12M7 11l5 5 5-5"/><path d="M5 20h14"/>',
+file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9.5 14.5l2 2 3.5-4"/>',
+swap:'<path d="M7 4 4 7l3 3M4 7h12M17 20l3-3-3-3M20 17H8"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'
 };
+/* tab bar: outline when idle, filled when selected (SF-style) */
+const TBI={
+ home:['<path d="M4 10.4 12 4l8 6.4V19a1.6 1.6 0 0 1-1.6 1.6H15v-5.2a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5.2H5.6A1.6 1.6 0 0 1 4 19z"/>','<path d="M11.1 3.3a1.5 1.5 0 0 1 1.8 0l7.6 6.1c.3.3.5.7.5 1.1V19a2 2 0 0 1-2 2H15.2v-5.4a1.3 1.3 0 0 0-1.3-1.3h-3.8a1.3 1.3 0 0 0-1.3 1.3V21H5a2 2 0 0 1-2-2v-8.5c0-.4.2-.8.5-1.1z" fill="currentColor" stroke="none"/>'],
+ products:['<path d="m12 3.3 8 4.3v8.8l-8 4.3-8-4.3V7.6z"/><path d="M4.4 7.8 12 12l7.6-4.2M12 12v8.5"/>','<path d="M12.7 2.5a1.5 1.5 0 0 0-1.4 0L4.2 6.4l7.8 4.3 7.8-4.3zM3.3 7.9v8.5c0 .5.3 1 .8 1.3l7.1 3.9v-9.5zm9.5 13.7 7.1-3.9c.5-.3.8-.8.8-1.3V7.9l-7.9 4.4z" fill="currentColor" stroke="none"/>'],
+ sales:['<path d="M6.2 3.2h11.6c.7 0 1.2.5 1.2 1.2V21l-2.4-1.5-2.3 1.5-2.3-1.5-2.3 1.5-2.3-1.5L5 21V4.4c0-.7.5-1.2 1.2-1.2z"/><path d="M8.8 8.3h6.4M8.8 12.3h6.4M8.8 16.2h3.6"/>','<path d="M6.2 2.5h11.6c1.1 0 1.9.8 1.9 1.9v16.9a.7.7 0 0 1-1.1.6l-2-1.3-2 1.3a.9.9 0 0 1-.9 0l-1.9-1.3-1.9 1.3a.9.9 0 0 1-.9 0l-1.9-1.3-2 1.3a.7.7 0 0 1-1.1-.6V4.4c0-1.1.8-1.9 1.9-1.9zM8.8 7.4a.9.9 0 1 0 0 1.8h6.4a.9.9 0 1 0 0-1.8zm0 4a.9.9 0 1 0 0 1.8h6.4a.9.9 0 1 0 0-1.8zm0 4a.9.9 0 1 0 0 1.8h3.6a.9.9 0 1 0 0-1.8z" fill="currentColor" stroke="none"/>'],
+ profile:['<circle cx="12" cy="8.3" r="4"/><path d="M4.3 20.4c1.2-3.7 4.2-5.6 7.7-5.6s6.5 1.9 7.7 5.6"/>','<circle cx="12" cy="8.3" r="4.6" fill="currentColor" stroke="none"/><path d="M3.6 20.2c1.3-4.2 4.6-6.3 8.4-6.3s7.1 2.1 8.4 6.3a1 1 0 0 1-1 1.3H4.6a1 1 0 0 1-1-1.3z" fill="currentColor" stroke="none"/>']
+};
+const tbIc=k=>`<svg class="i o" viewBox="0 0 24 24">${TBI[k][0]}</svg><svg class="i f" viewBox="0 0 24 24">${TBI[k][1]}</svg>`;
 const ic=(n,cls='')=>`<svg class="i ${cls}" viewBox="0 0 24 24">${P[n]||''}</svg>`;
 const LOGO=`<svg viewBox="0 0 120 120" class="logo-big"><rect width="120" height="120" rx="30" fill="#3E49F5"/><path d="M36 58V48a24 24 0 0 1 48 0v10H73V48a13 13 0 0 0-26 0v10z" fill="#fff"/><path d="M36 61h11v11a13 13 0 0 0 26 0V61h11v11a24 24 0 0 1-48 0z" fill="#8f97ff"/><circle cx="60" cy="59.5" r="5.5" fill="#FFB21E"/></svg>`;
 
@@ -89,7 +106,7 @@ function shell(){
     <nav class="tabbar" id="tabbar" aria-label="منوی اصلی">
       <button class="tb-fab" id="fab" aria-label="افزودن">${ic('plus')}</button>
       <div class="tb-main">
-        ${[['home','خانه','home'],['products','محصولات','box'],['sales','فروش‌ها','doc'],['reports','گزارش','chart'],['profile','پروفایل','user']].map(([k,l,i])=>`<button class="tb-item" data-tab="${k}">${ic(i)}<span>${l}</span></button>`).join('')}
+        ${[['home','پیشخوان'],['products','محصولات'],['sales','فروش‌ها'],['profile','پروفایل']].map(([k,l])=>`<button class="tb-item" data-tab="${k}">${tbIc(k)}<span>${l}</span></button>`).join('')}
       </div>
     </nav>
     <div class="offline" id="offline">${'اینترنت وصل نیست؛ تغییرها بعداً ارسال می‌شوند.'}</div>
@@ -115,6 +132,7 @@ function applyTheme(){const t=S.settings.theme;const r=document.documentElement;
 /* ---------- tabs ---------- */
 const TABS={};
 function switchTab(k){
+  if(k==='reports'){switchTab('sales');if(typeof A.report==='function')setTimeout(()=>A.report(),60);return;}
   if(UI.stack.length){while(UI.stack.length)popNow();}
   closeMenu();
   const prev=UI.tab;UI.tab=k;
@@ -167,20 +185,20 @@ function scrim(onClick){const s=document.createElement('div');s.className='scrim
 function toggleMenu(){if(UI.menu)closeMenu();else openMenu();}
 function openMenu(){
   const s=scrim(closeMenu);const m=document.createElement('div');m.className='menu';
-  const items=[['ثبت فروش','bag','sale'],['افزودن محصول','box','addProduct'],['به‌روزرسانی موجودی','down','stock'],['اسکن بارکد','scan','scan'],['دستیار هوشمند','spark','ai']];
+  const items=typeof NEW_ACTIONS!=='undefined'?NEW_ACTIONS:[['ثبت فروش','bag','sale'],['افزودن محصول','box','addProduct'],['به‌روزرسانی موجودی','down','stock'],['اسکن بارکد','scan','scan'],['دستیار هوشمند','spark','ai']];
   m.innerHTML=items.map(([t,i,a],k)=>`<button data-act="menu|${a}" style="transition-delay:${40+k*35}ms"><span class="c">${ic(i)}</span>${t}</button>`).join('');
   $('#dev').appendChild(m);requestAnimationFrame(()=>m.classList.add('in'));$('#fab').classList.add('open');$('#tabbar').classList.add('over');UI.menu={s,m};
 }
 function closeMenu(){if(!UI.menu)return;const {s,m}=UI.menu;UI.menu=null;$('#fab').classList.remove('open');$('#tabbar').classList.remove('over');s.classList.remove('in');m.classList.remove('in');setTimeout(()=>{s.remove();m.remove();},300);}
 function sheet(title,bodyFn,{left='انصراف',right=null,onRight=null,onClose=null,tall=false}={}){
   const s=scrim(()=>close());const sh=document.createElement('div');sh.className='sheet';if(tall)sh.style.height='88%';
-  sh.innerHTML=`<div class="grab"><i></i></div><div class="sh"><button class="l">${left}</button><div class="t">${title}</div>${right?`<button class="r">${right}</button>`:'<span></span>'}</div><div class="sb"></div>`;
+  sh.innerHTML=`<div class="grab"><i></i></div><div class="sh">${left===''?'<span class="l"></span>':`<button class="l xbtn" aria-label="${left||'بستن'}">${ic('x')}</button>`}<div class="t">${title}</div>${right?`<button class="r">${right}</button>`:'<span></span>'}</div><div class="sb"></div>`;
   $('#dev').appendChild(sh);const body=sh.querySelector('.sb');
   const render=()=>{body.innerHTML=bodyFn();bodyFn.after&&bodyFn.after(body);};render();
   requestAnimationFrame(()=>sh.classList.add('in'));
   const api={el:sh,body,render,close};UI.overlay=api;
   function close(){if(!sh.isConnected)return;window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);sh.classList.remove('in');s.classList.remove('in');setTimeout(()=>{sh.remove();s.remove();},420);if(UI.overlay===api)UI.overlay=null;onClose&&onClose();}
-  sh.querySelector('.l').addEventListener('click',close);
+  {const lb=sh.querySelector('button.l');lb&&lb.addEventListener('click',close);}
   if(right)sh.querySelector('.r').addEventListener('click',()=>{const r=onRight?onRight(api):true;if(r!==false)close();});
   // drag to dismiss
   let y0=0,dy=0,drag=false;const down=e=>{if(UI.bp&&UI.bp!=='m')return;drag=true;y0=e.clientY;sh.style.transition='none';};
@@ -205,7 +223,9 @@ function onAct(e){
   const [name,...args]=t.dataset.act.split('|');
   const f=A[name];if(f){e.preventDefault();f(...args,t,e);}
 }
-function onInput(e){const t=e.target.closest('[data-on]');if(!t)return;if(t.type==='file'&&e.type!=='change')return;const [name,...args]=t.dataset.on.split('|');ON[name]&&ON[name](t.type==='checkbox'?t.checked:t.value,...args,t,e);}
+function onInput(e){const t=e.target.closest('[data-on]');if(!t)return;if(t.type==='file'&&e.type!=='change')return;const [name,...args]=t.dataset.on.split('|');
+  /* text fields already reported every keystroke on 'input'; their 'change' fires on blur — i.e. on the press of the button the user is reaching for — and a re-render there swallows that tap */
+  if(e.type==='change'&&name!=='gsearch'&&(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&!/^(checkbox|radio|file|range|color|date|time|select-one)$/.test(t.type))))return;ON[name]&&ON[name](t.type==='checkbox'?t.checked:t.value,...args,t,e);}
 A.back=()=>pop();
 A.tab=k=>switchTab(k);
 A.menu=a=>{closeMenu();setTimeout(()=>A[a](),120);};

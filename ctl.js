@@ -3,7 +3,7 @@ const CTL_SECS=[
   ['ورود',[['ob:Welcome','خوش‌آمد'],['ob:Phone','شماره موبایل'],['ob:Otp','کد تأیید'],['ob:Shop','اطلاعات فروشگاه'],['ob:Channels','اتصال کانال‌ها'],['ob:Trial','دوره رایگان']]],
   ['خانه و فروش',[['tab:home','خانه'],['SaleScreen','ثبت فروش'],['CartScreen','سبد فروش'],['tab:sales','فروش‌ها'],['SaleDetail','جزئیات فروش'],['tab:reports','گزارش']]],
   ['محصولات',[['tab:products','محصولات'],['ProductScreen','جزئیات محصول'],['AddProduct','محصول جدید'],['StockScreen','به‌روزرسانی موجودی'],['ScanScreen','اسکن بارکد'],['LowScreen','موجودی کم'],['CatsScreen','دسته‌بندی‌ها']]],
-  ['همگام‌سازی کانال‌ها',[['SendScreen','ارسال تغییرات'],['PullScreen','دریافت از کانال‌ها'],['HistoryScreen','تاریخچه تغییرات'],['ChannelsScreen','کانال‌ها'],['StratScreen','قاعده‌های قیمت']]],
+  ['همگام‌سازی کانال‌ها',[['SendScreen','ارسال تغییرات'],['PullScreen','دریافت از کانال‌ها'],['HistoryScreen','تاریخچه تغییرات'],['ChannelsScreen','کانال‌ها'],['StratScreen','استراتژی‌های قیمت']]],
   ['پروفایل',[['tab:profile','پروفایل'],['PlansScreen','اشتراک'],['TeamScreen','تیم'],['SettingsScreen','تنظیمات'],['NotifScreen','اعلان‌ها'],['AIScreen','دستیار هوشمند']]],
   ['خالی و خطا',[['e:search','جستجوی بی‌نتیجه'],['e:cart','سبد خالی'],['e:send','ارسال ناموفق'],['e:phone','شماره نادرست'],['e:otp','کد تأیید اشتباه'],['e:empty','فروشگاه خالی']]]
 ];

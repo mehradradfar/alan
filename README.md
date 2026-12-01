@@ -29,15 +29,21 @@ Host the folder over HTTPS, for example with GitHub Pages (Settings → Pages �
 
 ## What works
 
+The four tabs are **پیشخوان** (dashboard), **محصولات**, **فروش‌ها** and **پروفایل**. The look follows a 60/30/10 rule: neutral grey and white surfaces, black for the selected item, and lapis `#3E49F5` only for main buttons. Bars that stay in place while you scroll are see-through glass.
+
 - **Sign-in:** phone number check, OTP with a wrong-code state, shop details, channels (connect the website and marketplaces, pick in-store, Instagram, Telegram and WhatsApp), free trial
-- **Home:** today's sales, orders, net profit and average order; 7-day chart; pending sends; quick actions; low stock; recent sales
-- **Products:** search, category tabs, sort and filter, merged or per-variant view
-- **Product detail:** collapsing photo, a variant picker with one segmented control per attribute (colour, then size), SKU and barcode, warehouse stock, price and stock per channel with a separate price or sellable stock per variant, best-selling variants, and a send button that only appears when something changed
-- **Add product** in 3 steps, with auto-generated variants and SKUs
-- **Record sale:** catalog, variant picker, cart, success screen, cancel
-- **Sync:** send to channels with per-channel progress (Snapp Shop fails until reconnected), pull from channels with differences to resolve, version history and restore
-- **Reports:** period filter, chart, channel share, best sellers, sales list
-- **Also:** pricing rules, channels, team, plans, notifications, barcode scan (simulated), AI assistant (simulated), settings
+- **پیشخوان:** today's sales, count, net profit and average sale; 7-day line chart (hover on desktop, slide a finger on mobile to read each day) with a bar option; channel share as a pie; low stock, best sellers (top 5), channel sync, recent sales. Switch between shops from the shop name.
+- **Products:** search, category tabs, sort and filter, list or grid
+- **Product page:** photo and name stay on top; colour tabs and size chips choose the variant and everything below follows it (base price for that variant, stock, SKU, barcode, low-stock alert, price and stock per channel, stock history, best-selling variants). «به‌روزرسانی موجودی» opens from here.
+- **Add product** in 3 steps: photo, name, category and subcategory (public categories plus your own, «+ دسته من»); variants with typeable stock and automatic or manual SKU; base price with an optional price per variant, and channels
+- **Stock update:** three modes, ورود کالا (receive), شمارش انبار (count) and کسر از موجودی (write off), with a note, barcode scan and a history of every change
+- **Sales:** one search, filter by status (all, unreviewed, cancelled) and by channel; a 30-day card opens the full report (period, KPIs, daily chart, channel and category split, best days)
+- **Record sale:** catalog with stock, variant picker, cart priced by the chosen channel, success screen, cancel
+- **Sync:** «ارسال تغییرات» as cards, one per product, with what changes in each channel; reconnect Snapp Shop; pull from channels; version history
+- **Channels:** cards with products, pending changes and last send; add a channel; turn manual channels on or off
+- **Settings:** theme picker (light, dark, automatic), low-stock alert as a number or a percent (each product can override it), automatic stock sync
+- **Desktop:** sidebar, a search icon next to the bell (or ⌘K) that finds products, sale numbers and actions, and a «جدید» menu with every action the phone has
+- **Also:** pricing rules, categories, Excel import and export with a sample file, several shops per account, team, plans, notifications, barcode scan (simulated), AI assistant (simulated)
 - **Demo states** (Settings, or the controller panel): offline, subscription ending, empty store, restart sign-in, reset demo data
 
 Everything is stored in the browser's `localStorage`. Channel connections, payment, scanning and the assistant are simulated with demo data.
@@ -53,6 +59,7 @@ Everything is stored in the browser's `localStorage`. Channel connections, payme
 | `screens-a.js` | Home, products, product detail, variants and SKU, add product, send and pull, scanner, stock, assistant, notifications |
 | `screens-b.js` | Reports, sales, record sale, cart, profile, channels, pricing rules, history, plans, team, settings |
 | `adaptive.js` | Tablet rail, desktop sidebar and top bar, and the wide layouts for Home, Products, Product detail, Reports, Sales, Record sale and Profile |
+| `v3.js` | The Dec 1 version, loaded after `adaptive.js`: پیشخوان, sales with the 30-day report, product page with variant tabs, stock update, 3-step add product, categories, send and channel cards, settings, global search, store switcher, glass bars, and the data migration (variant prices, subcategories, low-stock threshold, stock history) |
 | `ctl.js` | Desktop controller panel beside the phone |
 | `ob.js` | Sign-in flow and app start |
 | `sw.js`, `manifest.webmanifest` | Offline cache and install details |
@@ -61,4 +68,4 @@ Everything is stored in the browser's `localStorage`. Channel connections, payme
 
 The design uses **Yekan Bakh** (variable). It is a licensed font, so it is not in this repository. Put `YekanBakh-VF.woff2` in a `fonts/` folder to use it; without it the app falls back to Vazirmatn.
 
-The Figma design lives in the alan.ir file: one page per app area, with phone, tablet and desktop frames.
+The Figma design lives in the alan.ir file: one page per app area, each with a «۱۰ آذر» board of phone, tablet and desktop frames built from this prototype, plus the matching components. Older frames are on the Archive page.
