@@ -61,11 +61,22 @@ countc:'<rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 8h8M8 12h
 outc:'<path d="M12 4v12M7 11l5 5 5-5"/><path d="M5 20h14"/>',
 file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9.5 14.5l2 2 3.5-4"/>',
 swap:'<path d="M7 4 4 7l3 3M4 7h12M17 20l3-3-3-3M20 17H8"/>',
-sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+dash:'<rect x="3.5" y="3.5" width="7" height="9" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.8"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.8"/><rect x="3.5" y="15.5" width="7" height="5" rx="1.8"/>',
+sidebar:'<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M14.5 4.5v15M17 8.5h.01M17 11.5h.01"/>',
+copy:'<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>',
+receipt:'<path d="M6.2 3.2h11.6c.7 0 1.2.5 1.2 1.2V21l-2.4-1.5-2.3 1.5-2.3-1.5-2.3 1.5-2.3-1.5L5 21V4.4c0-.7.5-1.2 1.2-1.2z"/><path d="M8.8 8.3h6.4M8.8 12.3h6.4M8.8 16.2h3.6"/>',
+phone:'<path d="M6.6 3.5h2.6l1.4 4-2 1.3a12 12 0 0 0 6.6 6.6l1.3-2 4 1.4v2.6a2 2 0 0 1-2.2 2A17 17 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/>',
+pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
+sort:'<path d="M7 4v16M3.5 7.5 7 4l3.5 3.5M17 20V4M13.5 16.5 17 20l3.5-3.5"/>',
+note:'<path d="M5 4.5h14v15H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/>',
+hand:'<path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11M11 10V5a1.5 1.5 0 0 1 3 0v5M14 10V6.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.6-2.2L3.4 16a1.5 1.5 0 0 1 2.2-2L8 16"/>',
+truck:'<path d="M3 6.5h11v9.5H3zM14 10h3.6l3 3V16H14z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>'
 };
 /* tab bar: outline when idle, filled when selected (SF-style) */
 const TBI={
- home:['<path d="M4 10.4 12 4l8 6.4V19a1.6 1.6 0 0 1-1.6 1.6H15v-5.2a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5.2H5.6A1.6 1.6 0 0 1 4 19z"/>','<path d="M11.1 3.3a1.5 1.5 0 0 1 1.8 0l7.6 6.1c.3.3.5.7.5 1.1V19a2 2 0 0 1-2 2H15.2v-5.4a1.3 1.3 0 0 0-1.3-1.3h-3.8a1.3 1.3 0 0 0-1.3 1.3V21H5a2 2 0 0 1-2-2v-8.5c0-.4.2-.8.5-1.1z" fill="currentColor" stroke="none"/>'],
+ home:['<rect x="3.6" y="3.6" width="7" height="9" rx="1.9"/><rect x="13.4" y="3.6" width="7" height="5" rx="1.9"/><rect x="13.4" y="11.4" width="7" height="9" rx="1.9"/><rect x="3.6" y="15.4" width="7" height="5" rx="1.9"/>','<g fill="currentColor" stroke="none"><rect x="2.8" y="2.8" width="8.6" height="10.6" rx="2.3"/><rect x="12.6" y="2.8" width="8.6" height="6.6" rx="2.3"/><rect x="12.6" y="10.6" width="8.6" height="10.6" rx="2.3"/><rect x="2.8" y="14.6" width="8.6" height="6.6" rx="2.3"/></g>'],
  products:['<path d="m12 3.3 8 4.3v8.8l-8 4.3-8-4.3V7.6z"/><path d="M4.4 7.8 12 12l7.6-4.2M12 12v8.5"/>','<path d="M12.7 2.5a1.5 1.5 0 0 0-1.4 0L4.2 6.4l7.8 4.3 7.8-4.3zM3.3 7.9v8.5c0 .5.3 1 .8 1.3l7.1 3.9v-9.5zm9.5 13.7 7.1-3.9c.5-.3.8-.8.8-1.3V7.9l-7.9 4.4z" fill="currentColor" stroke="none"/>'],
  sales:['<path d="M6.2 3.2h11.6c.7 0 1.2.5 1.2 1.2V21l-2.4-1.5-2.3 1.5-2.3-1.5-2.3 1.5-2.3-1.5L5 21V4.4c0-.7.5-1.2 1.2-1.2z"/><path d="M8.8 8.3h6.4M8.8 12.3h6.4M8.8 16.2h3.6"/>','<path d="M6.2 2.5h11.6c1.1 0 1.9.8 1.9 1.9v16.9a.7.7 0 0 1-1.1.6l-2-1.3-2 1.3a.9.9 0 0 1-.9 0l-1.9-1.3-1.9 1.3a.9.9 0 0 1-.9 0l-1.9-1.3-2 1.3a.7.7 0 0 1-1.1-.6V4.4c0-1.1.8-1.9 1.9-1.9zM8.8 7.4a.9.9 0 1 0 0 1.8h6.4a.9.9 0 1 0 0-1.8zm0 4a.9.9 0 1 0 0 1.8h6.4a.9.9 0 1 0 0-1.8zm0 4a.9.9 0 1 0 0 1.8h3.6a.9.9 0 1 0 0-1.8z" fill="currentColor" stroke="none"/>'],
  profile:['<circle cx="12" cy="8.3" r="4"/><path d="M4.3 20.4c1.2-3.7 4.2-5.6 7.7-5.6s6.5 1.9 7.7 5.6"/>','<circle cx="12" cy="8.3" r="4.6" fill="currentColor" stroke="none"/><path d="M3.6 20.2c1.3-4.2 4.6-6.3 8.4-6.3s7.1 2.1 8.4 6.3a1 1 0 0 1-1 1.3H4.6a1 1 0 0 1-1-1.3z" fill="currentColor" stroke="none"/>']
@@ -106,7 +117,7 @@ function shell(){
     <nav class="tabbar" id="tabbar" aria-label="منوی اصلی">
       <button class="tb-fab" id="fab" aria-label="افزودن">${ic('plus')}</button>
       <div class="tb-main">
-        ${[['home','پیشخوان'],['products','محصولات'],['sales','فروش‌ها'],['profile','پروفایل']].map(([k,l])=>`<button class="tb-item" data-tab="${k}">${tbIc(k)}<span>${l}</span></button>`).join('')}
+        ${[['home','داشبورد'],['products','محصولات'],['sales','فروش‌ها'],['profile','پروفایل']].map(([k,l])=>`<button class="tb-item" data-tab="${k}">${tbIc(k)}<span>${l}</span></button>`).join('')}
       </div>
     </nav>
     <div class="offline" id="offline">${'اینترنت وصل نیست؛ تغییرها بعداً ارسال می‌شوند.'}</div>
@@ -232,7 +243,7 @@ A.menu=a=>{closeMenu();setTimeout(()=>A[a](),120);};
 
 /* ---------- shared view helpers ---------- */
 const navBar=(title,{trail=null,trailAct='',left=null,leftAct='',right=null,rightAct=''}={})=>left||right?
- `<div class="top-safe"></div><div class="nav"><button class="tl" data-act="${leftAct||'back'}">${left||''}</button><div class="t">${title}</div><button class="tr" data-act="${rightAct}">${right||''}</button></div>`:
+ `<div class="top-safe"></div><div class="nav navx"><button class="tl ${left&&left.startsWith('<svg')?'gbtn':''}" data-act="${leftAct||'back'}" ${left&&left.startsWith('<svg')?'aria-label="بازگشت"':''}>${left||''}</button><div class="t">${title}</div><button class="tr" data-act="${rightAct}">${right||''}</button></div>`:
  `<div class="top-safe"></div><div class="nav"><button class="gbtn" data-act="back" aria-label="بازگشت">${ic('chevR')}</button><div class="t">${title}</div>${trail?`<button class="gbtn" data-act="${trailAct}" style="justify-self:end">${ic(trail)}</button>`:'<span></span>'}</div>`;
 const rootHdr=(title,btns=[])=>`<div class="top-safe"></div><div class="hdr"><div class="title">${title}</div>${btns.map(([i,a,badge])=>`<button class="gbtn" data-act="${a}">${ic(i)}${badge?'<i class="badge"></i>':''}</button>`).join('')}</div>`;
 const secH=(t,act,actLabel)=>`<div class="sec"><div class="h2">${t}</div>${act?`<button class="link" data-act="${act}">${actLabel||'همه'}${ic('chevL','')}</button>`:''}</div>`;

@@ -156,7 +156,7 @@ function posCartH(){const c=S.cart,n=cartN();
   if(!n)return head+`<div class="pce">${ic('bag')}<b>سبد خالی است</b><span>روی کالاها بزنید تا به سبد اضافه شوند.</span></div>`;
   return head+`<div class="pcs"><div class="lbl" style="margin-top:2px">کجا فروختید؟</div><div class="chips wrap">${manualCh().map((k,i)=>`<button class="chip ${c.channel===k?'on':''}" data-act="cartCh|${i}">${chB(k,20)}${SCH[k].name}</button>`).join('')}</div>
     <div class="list flush" style="margin-top:10px">${c.items.map((i,k)=>{const p=P_(i.pid),v=V_(p,i.vid);return `<div class="li">${thumbH(p,44)}<div class="grow"><div class="t1">${esc(p.name)}</div><div class="t2">${v.opts.length?esc(vLabel(v))+' · ':''}<span class="num">${money(i.price*i.qty)}</span></div></div>${stepper(i.qty,`cartQ|${k}|-1`,`cartQ|${k}|1`)}</div>`;}).join('')}</div>
-    <div class="lbl">خریدار <span class="muted small">(اختیاری)</span></div><input class="input" data-on="cartBuyer" placeholder="نام یا شماره موبایل" value="${esc(c.buyer)}">
+    ${buyerFieldsH()}
     <div class="row" style="gap:10px;margin-top:4px"><div class="grow"><div class="lbl">تخفیف</div><input class="input num" inputmode="numeric" data-on="cartAmt|discount" placeholder="۰" value="${c.discount?money(c.discount):''}"></div><div class="grow"><div class="lbl">هزینه ارسال</div><input class="input num" inputmode="numeric" data-on="cartAmt|extra" placeholder="۰" value="${c.extra?money(c.extra):''}"></div></div></div>
   <div class="pcf"><div id="csum">${cartSumH()}</div><button class="btn primary" data-act="cartDone" id="cdone">ثبت فروش<i class="bsep"></i><span class="num">${money(cartTotal())}</span></button></div>`;}
 const _SaleScreen=SaleScreen;

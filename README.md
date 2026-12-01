@@ -16,8 +16,8 @@ python3 -m http.server 8080
 The layout follows the width of the window:
 
 - **Phone (under 600px):** bottom tab bar, full-screen pages, bottom sheets.
-- **Tablet (600–1199px):** navigation rail on the right, pages built from cards, sheets open as dialogs.
-- **Desktop (1200px and up):** a short sidebar (main pages, settings, and your account at the bottom), a top bar with search and actions, dashboards and tables, and a point-of-sale screen with a cart panel. Notifications open as a panel under the bell.
+- **Tablet (600–1199px):** navigation rail on the right (the selected item's pill wraps its icon and label), pages built from cards, sheets open as dialogs.
+- **Desktop (1200px and up):** a short sidebar (main pages, settings, and your account at the bottom) that collapses to icons with the button beside the shop name, a top bar with search and actions, dashboards and tables, and a point-of-sale screen with a cart panel. Notifications open as a panel under the bell.
 
 A controller panel opens from the tab on the left edge. It jumps to any screen or state, and its «نمایش» switch previews the app in a phone or tablet frame.
 
@@ -29,16 +29,17 @@ Host the folder over HTTPS, for example with GitHub Pages (Settings → Pages �
 
 ## What works
 
-The four tabs are **پیشخوان** (dashboard), **محصولات**, **فروش‌ها** and **پروفایل**. The look follows a 60/30/10 rule: neutral grey and white surfaces, black for the selected item, and lapis `#3E49F5` only for main buttons. Bars that stay in place while you scroll are see-through glass.
+The four tabs are **داشبورد** (dashboard), **محصولات**, **فروش‌ها** and **پروفایل**. The look follows a 60/30/10 rule: neutral grey and white surfaces, black for the selected item, and lapis `#3E49F5` only for main buttons. Bars that stay in place while you scroll are see-through glass.
 
 - **Sign-in:** phone number check, OTP with a wrong-code state, shop details, channels (connect the website and marketplaces, pick in-store, Instagram, Telegram and WhatsApp), free trial
-- **پیشخوان:** today's sales, count, net profit and average sale; 7-day line chart (hover on desktop, slide a finger on mobile to read each day) with a bar option; channel share as a pie; low stock, best sellers (top 5), channel sync, recent sales. Switch between shops from the shop name.
-- **Products:** search, category tabs, sort and filter, list or grid
-- **Product page:** photo and name stay on top; colour tabs and size chips choose the variant and everything below follows it (base price for that variant, stock, SKU, barcode, low-stock alert, price and stock per channel, stock history, best-selling variants). «به‌روزرسانی موجودی» opens from here.
-- **Add product** in 3 steps: photo, name, category and subcategory (public categories plus your own, «+ دسته من»); variants with typeable stock and automatic or manual SKU; base price with an optional price per variant, and channels
-- **Stock update:** three modes, ورود کالا (receive), شمارش انبار (count) and کسر از موجودی (write off), with a note, barcode scan and a history of every change
-- **Sales:** one search, filter by status (all, unreviewed, cancelled) and by channel; a 30-day card opens the full report (period, KPIs, daily chart, channel and category split, best days)
-- **Record sale:** catalog with stock, variant picker, cart priced by the chosen channel, success screen, cancel
+- **داشبورد:** today's sales, count, net profit and average sale, each compared with yesterday up to the same hour; four quick actions (ثبت فروش, محصول جدید, به‌روزرسانی موجودی, دستیار هوشمند); 7-day line chart (hover on desktop, slide a finger on mobile to read each day) with a bar option; channel share as a pastel donut; low stock, best sellers (top 5), channel sync, recent sales. Switch between shops from the shop name.
+- **Products:** search, category tabs, sort and filter, list or grid, and «به‌روزرسانی موجودی» for bulk stock changes
+- **Product page:** photo and name stay on top (side by side on desktop); colour tabs (with the colour's swatch) and size chips sit on one panel with the variant's data, so it is clear that everything on the panel follows the selected variant (base price for that variant, stock, SKU, barcode, value details such as the colour code or measurements, low-stock alert, price and stock per channel, stock history, best-selling variants). «به‌روزرسانی موجودی» opens from here.
+- **Add product** in 3 steps: up to 8 photos («افزودن عکس» opens the phone's choose-or-take-photo menu; drag and drop on desktop; remove any photo; the first is the main one), name, category and subcategory (public categories plus your own, «+ دسته من»); variants with typeable stock and automatic or manual SKU, and optional details on each value (tap a value: colour code from a palette or as hex, and any title + value, such as width and length for a size); base price (thousand separators while typing) with an optional price per variant, and channels
+- **Stock update:** four tabs, ورود کالا (receive), شمارش (count), کسر (write off) and اکسل (download the current stock, change «موجودی جدید», upload, preview); −/+ or a typed number on each variant, barcode scan, and «بررسی و ثبت» opens a review of every change with an optional note before saving; a history of every change
+- **Sales:** today by default; a date chip (امروز, دیروز, ۷ روز, ۳۰ روز, این ماه, همه, or a Jalali calendar range), a channel chip (several at once) and status (all, unreviewed, cancelled); search looks through every date; a 30-day card opens the full report (period, KPIs, daily chart, channel and category split, best days)
+- **Record sale:** on phones it first asks دستی or اسکن بارکد; catalog with stock, variant picker, cart priced by the chosen channel, buyer name, mobile, address and postal code, success screen
+- **Sale detail:** status and amount, how it was recorded (channel, دستی / اسکن بارکد / سفارش آنلاین, who recorded it, when), the buyer in full, items and totals, «مشاهده فاکتور» (invoice to copy or share), and a ⋯ menu to copy the sale as text or cancel it
 - **Sync:** «ارسال تغییرات» as cards, one per product, with what changes in each channel; reconnect Snapp Shop; pull from channels; version history
 - **Channels:** cards with products, pending changes and last send; add a channel; turn manual channels on or off
 - **Settings:** theme picker (light, dark, automatic), low-stock alert as a number or a percent (each product can override it), automatic stock sync
@@ -59,7 +60,8 @@ Everything is stored in the browser's `localStorage`. Channel connections, payme
 | `screens-a.js` | Home, products, product detail, variants and SKU, add product, send and pull, scanner, stock, assistant, notifications |
 | `screens-b.js` | Reports, sales, record sale, cart, profile, channels, pricing rules, history, plans, team, settings |
 | `adaptive.js` | Tablet rail, desktop sidebar and top bar, and the wide layouts for Home, Products, Product detail, Reports, Sales, Record sale and Profile |
-| `v3.js` | The Dec 1 version, loaded after `adaptive.js`: پیشخوان, sales with the 30-day report, product page with variant tabs, stock update, 3-step add product, categories, send and channel cards, settings, global search, store switcher, glass bars, and the data migration (variant prices, subcategories, low-stock threshold, stock history) |
+| `v3.js` | The Dec 1 version, loaded after `adaptive.js`: dashboard, sales with date, channel and status filters and the 30-day report, product page with variant tabs, stock update, 3-step add product, categories, send and channel cards, settings, global search, store switcher, glass bars, and the data migration (variant prices, subcategories, low-stock threshold, stock history) |
+| `v4.js` | The Dec 2 round, loaded after `v3.js`: داشبورد rename and icon, rail and collapsible sidebar, the record-sale chooser, buyer fields, sale detail and invoice, value details, the photo picker with drag and drop, money formatting, and the data migration (buyers, how each sale was recorded, colour codes) |
 | `ctl.js` | Desktop controller panel beside the phone |
 | `ob.js` | Sign-in flow and app start |
 | `sw.js`, `manifest.webmanifest` | Offline cache and install details |

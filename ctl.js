@@ -1,7 +1,7 @@
 /* ===== PROTOTYPE CONTROLLER (side panel next to the phone) ===== */
 const CTL_SECS=[
   ['ورود',[['ob:Welcome','خوش‌آمد'],['ob:Phone','شماره موبایل'],['ob:Otp','کد تأیید'],['ob:Shop','اطلاعات فروشگاه'],['ob:Channels','اتصال کانال‌ها'],['ob:Trial','دوره رایگان']]],
-  ['خانه و فروش',[['tab:home','خانه'],['SaleScreen','ثبت فروش'],['CartScreen','سبد فروش'],['tab:sales','فروش‌ها'],['SaleDetail','جزئیات فروش'],['tab:reports','گزارش']]],
+  ['داشبورد و فروش',[['tab:home','داشبورد'],['SaleScreen','ثبت فروش'],['CartScreen','سبد فروش'],['tab:sales','فروش‌ها'],['SaleDetail','جزئیات فروش'],['InvoiceScreen','فاکتور'],['tab:reports','گزارش']]],
   ['محصولات',[['tab:products','محصولات'],['ProductScreen','جزئیات محصول'],['AddProduct','محصول جدید'],['StockScreen','به‌روزرسانی موجودی'],['ScanScreen','اسکن بارکد'],['LowScreen','موجودی کم'],['CatsScreen','دسته‌بندی‌ها']]],
   ['همگام‌سازی کانال‌ها',[['SendScreen','ارسال تغییرات'],['PullScreen','دریافت از کانال‌ها'],['HistoryScreen','تاریخچه تغییرات'],['ChannelsScreen','کانال‌ها'],['StratScreen','استراتژی‌های قیمت']]],
   ['پروفایل',[['tab:profile','پروفایل'],['PlansScreen','اشتراک'],['TeamScreen','تیم'],['SettingsScreen','تنظیمات'],['NotifScreen','اعلان‌ها'],['AIScreen','دستیار هوشمند']]],
@@ -14,7 +14,7 @@ function ctlOb(n,then){ctlClear();if(!UI.ob)showOnboarding();if(['Otp','Shop','C
 const firstInStock=()=>{const p=S.products.find(p=>totalStock(p)>0);return p?{p,v:p.variants.find(v=>v.stock>0)}:null;};
 const CTL_GO={
   'tab:home':()=>ctlScr('home'),'tab:products':()=>ctlScr('products'),'tab:reports':()=>ctlScr('reports'),'tab:profile':()=>ctlScr('profile'),
-  SaleScreen:()=>ctlScr('home',A.sale),
+  SaleScreen:()=>ctlScr('home',()=>(A.saleManual||A.sale)()),InvoiceScreen:()=>ctlScr('sales',()=>push(InvoiceScreen,{id:S.sales[0].id})),
   CartScreen:()=>ctlScr('home',()=>push(CartScreen,{}),()=>{if(!S.cart.items.length){const f=firstInStock();if(f)cartAdd(f.p.id,f.v.id,1);}}),
   'tab:sales':()=>{UI.sf=0;UI.sq2='';ctlScr('sales');},SalesScreen:()=>{UI.sf=0;UI.sq2='';ctlScr('sales');},
   SaleDetail:()=>ctlScr('sales',()=>push(SaleDetail,{id:S.sales[0].id}),()=>{if(!S.sales.length){toast('فروشی ثبت نشده','اول یک فروش ثبت کنید','err');return false;}}),
@@ -56,7 +56,7 @@ A.view=v=>{UI.view=v;try{localStorage.setItem('alan-view',v);}catch(e){}haptic()
 function ctlKey(){if(UI.ob&&UI.ob.cur){const n=Object.keys(OBS).find(k=>OBS[k]===UI.ob.cur.fn);return 'ob:'+n;}const t=UI.stack[UI.stack.length-1];if(t){const n=t.fn.name;return n==='SendProgress'?'SendScreen':n==='SaleSuccess'?'SaleScreen':n==='PaySuccess'?'PlansScreen':n==='StrategyEdit'?'StratScreen':n==='ChannelScreen'?'ChannelsScreen':n==='VersionScreen'?'HistoryScreen':n==='VariantsScreen'?'ProductScreen':n;}return 'tab:'+UI.tab;}
 function ctlH(){const k=ctlKey();const th=S.settings.theme;
   return `<div class="ctl-head"><div class="ctl-brand">${LOGO.replace('class="logo-big"','class="ctl-logo"')}<div class="grow"><b>الان</b><span>نمونه کاربردی؛ همه دکمه‌ها کار می‌کنند</span></div><button class="ctl-x" data-act="ctlOpen" aria-label="بستن">${ic('x')}</button></div>
-    <div class="ctl-ctrls"><button class="ctl-chip" data-act="ctlBack">${ic('chevR')}بازگشت</button><button class="ctl-chip" data-act="ctl|tab:home">${ic('home')}خانه</button><button class="ctl-chip" data-act="resetDemo">${ic('refresh')}بازنشانی</button></div></div>
+    <div class="ctl-ctrls"><button class="ctl-chip" data-act="ctlBack">${ic('chevR')}بازگشت</button><button class="ctl-chip" data-act="ctl|tab:home">${ic('dash')}داشبورد</button><button class="ctl-chip" data-act="resetDemo">${ic('refresh')}بازنشانی</button></div></div>
   <div class="ctl-list">${CTL_SECS.map(([t,items])=>`<div class="ctl-sec">${t}</div>${items.map(([key,l])=>`<button class="ctl-item ${key.startsWith('e:')?'err':''}" data-act="ctl|${key}" aria-current="${key===k}">${key.startsWith('e:')?`<i class="ctl-dot"></i>`:''}${l}</button>`).join('')}`).join('')}
     <div class="ctl-sec">وضعیت‌ها</div>
     <div class="ctl-row"><span class="grow">قطع اینترنت</span>${tg(!!UI.fakeOff,'fakeOff')}</div>
