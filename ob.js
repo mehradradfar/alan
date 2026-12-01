@@ -101,5 +101,5 @@ function boot(){S=load();
   if(S.sales.length&&!S.sales.some(s=>'seen' in s)){S.sales.forEach((s,i)=>s.seen=i>=3);save();}
   if(typeof v3migrate==='function')v3migrate();topUpSales();regCh();applyTheme();shell();if(typeof mountCtl==='function')mountCtl();switchTab('home');if(!S.onboarded)showOnboarding();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&topUpSales()&&!UI.ob)refresh();});
-  try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
+  try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});{let had=!!navigator.serviceWorker.controller,done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload();}had=true;});}}catch(e){}}
 boot();
