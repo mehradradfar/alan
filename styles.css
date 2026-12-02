@@ -1757,3 +1757,10 @@ button.rlogo{cursor:pointer;border-radius:14px}
 .gscancel{font-size:15px;font-weight:500;color:var(--accent);padding:6px 2px;flex:0 0 auto}
 #dev[data-bp="d"] .pdsum-top .pimg{max-height:240px;aspect-ratio:auto;height:240px}
 .sdf .nw{white-space:nowrap}
+
+/* sale detail on desktop (Dec 2, 23:00): cards that face each other line up and share a height: summary | جزئیات ثبت, items | خریدار */
+#dev[data-bp="d"] .wwrap .sdlay.sd2{grid-template-areas:"a c" "b d";align-items:stretch}
+#dev[data-bp="d"] .wwrap .sdlay.sd2>.sd-a{grid-area:a}
+#dev[data-bp="d"] .wwrap .sdlay.sd2>.sd-b{grid-area:b}
+#dev[data-bp="d"] .wwrap .sdlay.sd2>.sd-c{grid-area:c}
+#dev[data-bp="d"] .wwrap .sdlay.sd2>.sd-d{grid-area:d}

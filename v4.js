@@ -723,12 +723,12 @@ SaleDetail=function SaleDetail({id}){const s=S.sales.find(x=>x.id===id);if(!s)re
   const cancelled=!done?`<div class="sdcan">${ic('refresh')}<div class="grow"><b>این فروش لغو شده</b><span>${s.cancelledAt?ago(s.cancelledAt)+' · ':''}موجودی به انبار برگشت</span></div></div>`:'';
   const edit=custOf(s)?`<button class="link" data-act="custEdit|${id}">${ic('pencil')}ویرایش</button>`:'';
   const hd=(t,end='')=>`<div class="sdhd"><b>${t}</b>${end}</div>`;
-  const hero=`<div class="sdc">${saleHeroH(s)}${cancelled}</div>`;
-  const items=`<div class="sdc">${hd('کالاها',`<span class="muted small">${fa(saleQty(s))} عدد</span>`)}${saleItemsH(s)}${saleTotalsH(s)}</div>`;
-  const how=`<div class="sdc">${hd('جزئیات ثبت')}${saleHowH(s)}</div>`;
-  const buyer=`<div class="sdc">${hd('خریدار',edit)}${saleBuyerH(s)}</div>`;
+  const hero=`<div class="sdc sd-a">${saleHeroH(s)}${cancelled}</div>`;
+  const items=`<div class="sdc sd-b">${hd('کالاها',`<span class="muted small">${fa(saleQty(s))} عدد</span>`)}${saleItemsH(s)}${saleTotalsH(s)}</div>`;
+  const how=`<div class="sdc sd-c">${hd('جزئیات ثبت')}${saleHowH(s)}</div>`;
+  const buyer=`<div class="sdc sd-d">${hd('خریدار',edit)}${saleBuyerH(s)}</div>`;
   if(wide())return `<div class="wpage"><div class="wcol"><div class="wnav"><button class="gbtn" data-act="back" aria-label="بازگشت">${ic('chevR')}</button><div class="wt"><span class="crumb">فروش‌ها</span><h1>فروش ${fa(s.no)}</h1></div><span class="grow"></span><button class="btn sm gray" data-act="invoice|${id}">${ic('receipt')}مشاهده فاکتور</button>${more}</div>
-    <div class="scroll"><div class="wwrap"><div class="sdlay"><div class="sdmain">${hero}${items}</div><div class="sdside">${how}${buyer}</div></div></div></div></div></div>`;
+    <div class="scroll"><div class="wwrap"><div class="sdlay sd2">${hero}${items}${how}${buyer}</div></div></div></div></div>`;
   return `<div class="top-safe"></div><div class="nav"><button class="gbtn" data-act="back" aria-label="بازگشت">${ic('chevR')}</button><div class="t">فروش ${fa(s.no)}</div><span class="nend">${more}</span></div><div class="scroll no-tab"><div class="sdlay">
     ${hero}${items}${how}${buyer}<button class="btn gray wfull" data-act="invoice|${id}">${ic('receipt')}مشاهده فاکتور</button></div></div>`;};
 
