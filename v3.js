@@ -29,8 +29,8 @@ const catPath=id=>{const c=catById(id);if(!c)return 'بدون دسته';const pr
 
 /* ---------- actions shared by phone (+ menu) and desktop («جدید» menu) ---------- */
 /* one list for the phone + menu and the desktop «جدید» menu (desktop shows ثبت فروش as its own button) */
-/* the + menu: the same four actions as the home quick actions (desktop: ثبت فروش has its own button, the «جدید» menu holds the other three) */
-const NEW_ACTIONS=[['ثبت فروش','bag','sale'],['محصول جدید','box','addProduct'],['به‌روزرسانی موجودی','inbox','stock'],['دستیار هوشمند','spark','ai']];
+/* the + menu: the four home quick actions plus «تخفیف جدید» (desktop: ثبت فروش has its own button, the «جدید» menu holds the rest) */
+const NEW_ACTIONS=[['ثبت فروش','bag','sale'],['محصول جدید','box','addProduct'],['به‌روزرسانی موجودی','inbox','stock'],['دستیار هوشمند','spark','ai'],['تخفیف جدید','pct','discNew']];
 
 /* ---------- navigation ---------- */
 NAVK.ReportScreen='sales';NAVK.ExcelScreen='products';NAVK.MovesScreen='products';

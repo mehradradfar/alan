@@ -416,7 +416,7 @@ function homeChart(){const n=UI.hr||7,now=Date.now(),t0=sod(now);const cur=sumRa
   const sub=`${toman(cur.rev)} · ${delta(cur.rev,prev.rev,n===7?'نسبت به هفته قبل':`نسبت به ${fa(n)} روز قبل`)}`;const title=`فروش ${fa(n)} روز اخیر`;
   if(n>30){/* ۹۰ روز: one point per week, so the line reads as a trend */const w=13,d=series(w*7,'rev');const vals=Array.from({length:w},(_,j)=>d.slice(j*7,j*7+7).reduce((a,v)=>a+v,0));
     const labels=vals.map((_,j)=>j===w-1?'این هفته':(w-1-j)%3===0?jLabel(t0-(w-1-j)*7*DAY):'');return {n,vals,labels,step:7,title,sub};}
-  const step=n<=7?1:6;const labels=[];for(let i=n-1;i>=0;i--){const t=now-i*DAY;labels.push(n<=7?(i===0?'امروز':dayName(t)):(i%step===0?(i===0?'امروز':jLabel(t)):''));}
+  /* ۳۰ روز: five evenly spaced dates, from the first day of the range to today */const marks=new Set([0,1,2,3,4].map(k=>Math.round((n-1)*k/4)));const labels=[];for(let i=n-1;i>=0;i--){const t=now-i*DAY;labels.push(n<=7?(i===0?'امروز':dayName(t)):(marks.has(i)?(i===0?'امروز':jLabel(t)):''));}
   return {n,vals:series(n,'rev'),labels,step:1,title,sub};}
 /* the chart grows to the height its row gives it, so no empty space sits under it */
 function fillChart(root){const card=(root||document).querySelector('#dev .hg3 > .wcard.g2');if(!card)return;const ch=card.querySelector('.chart');if(!ch)return;
