@@ -221,7 +221,7 @@ function discMigrate(){if(S.discounts)return false;const t0=sod(Date.now());cons
 /* product list: a banner while discounts are live; PDP row; catalog tag */
 const discBanH=()=>{const l=discLive();if(!l.length)return '';const n=S.products.filter(p=>discBest(p)).length;return `<button class="dban" data-act="discounts"><span class="dbi">${ic('pct')}</span><span class="grow"><b>${fa(l.length)} تخفیف فعال</b><span>روی ${fa(n)} محصول · ${esc(l.map(discName).slice(0,2).join('، '))}</span></span>${ic('chevL')}</button>`;};
 function discRowH(p,v){const d=discBest(p);if(!d)return li({title:'تخفیف',sub:'روی همین محصول یا گروهی از محصولات',val:'<span class="lnk">افزودن</span>',act:`discNew|${p.id}`});
-  return li({title:'تخفیف',sub:`${esc(discName(d))} · ${discWhenTxt(d)}${d.chs.length?' · '+discChTxt(d):''}`,val:`<span class="dpill">${discValTxt(d)}</span><span class="num dnew">${money(discApply(vBase(p,v),d))}</span>`,act:`discEdit|${d.id}`});}
+  return li({title:'تخفیف',sub:`${esc(discName(d))} · ${discWhenTxt(d)}${d.chs.length?' · '+discChTxt(d):''}`,val:`<span class="num dnew">${money(discApply(vBase(p,v),d))}</span>`,act:`discEdit|${d.id}`});}
 const discTagH=p=>{const d=discFor(p,S.cart&&S.cart.channel);return d?`<span class="dtag">${discValTxt(d)}</span>`:'';};
 
 A.discounts=()=>push(DiscountsScreen,{});
@@ -267,8 +267,8 @@ function DiscEdit(){const d=UI.de;const ed=!!d.id;const chs=[...new Set([...manu
     deSecH('نام تخفیف <span class="muted small">(اختیاری)</span>',`<input class="input" data-on="deName" placeholder="مثلاً حراج یلدا" value="${esc(d.name)}">`)];
   const danger=ed?`<div class="ddz"><div class="glist">${li({title:'فعال',sub:d.on?'روی قیمت‌ها اعمال می‌شود':'متوقف است؛ قیمت‌ها عادی‌اند',right:tg(d.on,'deOn')})}</div><button class="textbtn dangert" data-act="deDel">${ic('trash')}حذف تخفیف</button></div>`:'';
   if(wide())return `<div class="wpage"><div class="wcol"><div class="wnav"><button class="gbtn" data-act="back" aria-label="بازگشت">${ic('chevR')}</button><div class="wt"><span class="crumb">محصولات › تخفیف‌ها</span><h1>${ed?'ویرایش تخفیف':'تخفیف جدید'}</h1></div></div>
-    <div class="scroll no-tab"><div class="dgrid"><div class="dform">${secs.join('')}${danger}</div><aside class="dside"><div class="dsc"><h3 class="dsh">پیش‌نمایش</h3><div id="deprev">${dePrevH()}</div><div id="debtn" class="mt16">${deBtnH()}</div></div></aside></div></div></div></div>`;
-  return `${navBar(ed?'ویرایش تخفیف':'تخفیف جدید')}<div class="scroll no-tab"><div class="dform">${secs.join('')}<section class="dsec"><h3 class="dsh">پیش‌نمایش</h3><div id="deprev">${dePrevH()}</div></section>${danger}</div></div><div class="bottom" id="debtn">${deBtnH()}</div>`;}
+    <div class="scroll no-tab"><div class="dgrid one"><div class="dform">${secs.join('')}${danger}</div></div></div><div class="bottom debtm" id="debtn">${deBtnH()}</div></div></div>`;
+  return `${navBar(ed?'ویرایش تخفیف':'تخفیف جدید')}<div class="scroll no-tab"><div class="dform">${secs.join('')}${danger}</div></div><div class="bottom" id="debtn">${deBtnH()}</div>`;}
 const deSync=()=>{const p=$('#deprev');if(p)p.innerHTML=dePrevH();const b=$('#debtn');if(b)b.innerHTML=deBtnH();};
 A.deType=i=>{const d=UI.de;const t=+i?'amt':'pct';if(t===d.type)return;d.type=t;d.val=t==='pct'?15:100000;haptic();refresh();};
 ON.deVal=v=>{const d=UI.de;let n=parseNum(v);if(d.type==='pct'&&n>99)n=99;d.val=n||0;deSync();$$('[data-act^="deValPick"]').forEach(b=>b.classList.toggle('on',b.dataset.act==='deValPick|'+d.val));};
