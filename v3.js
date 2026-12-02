@@ -29,7 +29,8 @@ const catPath=id=>{const c=catById(id);if(!c)return 'بدون دسته';const pr
 
 /* ---------- actions shared by phone (+ menu) and desktop («جدید» menu) ---------- */
 /* one list for the phone + menu and the desktop «جدید» menu (desktop shows ثبت فروش as its own button) */
-const NEW_ACTIONS=[['ثبت فروش','bag','sale'],['محصول جدید','box','addProduct'],['به‌روزرسانی موجودی','inbox','stock'],['دستیار هوشمند','spark','ai'],['تخفیف جدید','pct','discNew'],['ورود محصول با اکسل','file','excel'],['دریافت از کانال‌ها','refresh','pull']];
+/* the + menu: the same four actions as the home quick actions (desktop: ثبت فروش has its own button, the «جدید» menu holds the other three) */
+const NEW_ACTIONS=[['ثبت فروش','bag','sale'],['محصول جدید','box','addProduct'],['به‌روزرسانی موجودی','inbox','stock'],['دستیار هوشمند','spark','ai']];
 
 /* ---------- navigation ---------- */
 NAVK.ReportScreen='sales';NAVK.ExcelScreen='products';NAVK.MovesScreen='products';
@@ -53,7 +54,7 @@ wideHdr=function(title,sub,btns=[],o={}){const bell=`<button class="gbtn" data-a
 A.newMenu=t=>{if(UI.nmenu){closeNewMenu();return;}const dev=$('#dev');const btn=(t&&t.nodeType===1?t:null)||$$('[data-act="newMenu"]').find(e=>e.offsetParent);if(!btn)return;const r=btn.getBoundingClientRect(),dr=dev.getBoundingClientRect(),k=dr.width/dev.clientWidth||1;
   const sc=document.createElement('div');sc.className='npscrim';dev.appendChild(sc);sc.addEventListener('click',closeNewMenu);
   const m=document.createElement('div');m.className='dmenu';m.style.top=((r.bottom-dr.top)/k+8)+'px';m.style.left=Math.max(16,(r.left-dr.left)/k)+'px';
-  m.innerHTML=NEW_ACTIONS.filter(a=>a[2]!=='sale'&&a[2]!=='pull').map(([l,i,a])=>`<button data-act="nm|${a}"><span class="tile">${ic(i)}</span><span class="grow">${l}</span></button>`).join('')+`<div class="dsep"></div><button data-act="nm|pull"><span class="tile">${ic('refresh')}</span><span class="grow">دریافت از کانال‌ها</span></button>`;
+  m.innerHTML=NEW_ACTIONS.filter(a=>a[2]!=='sale').map(([l,i,a])=>`<button data-act="nm|${a}"><span class="tile">${ic(i)}</span><span class="grow">${l}</span></button>`).join('');
   dev.appendChild(m);requestAnimationFrame(()=>m.classList.add('in'));UI.nmenu={sc,m};};
 function closeNewMenu(){if(!UI.nmenu)return;const {sc,m}=UI.nmenu;UI.nmenu=null;sc.remove();m.remove();}
 A.nm=a=>{closeNewMenu();A[a]&&A[a]();};
@@ -100,7 +101,7 @@ document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;co
 /* ---------- channel share as a donut ---------- */
 function chShares(from,to=Date.now()+1){const inR=S.sales.filter(s=>s.t>=from&&s.t<to&&s.status==='done');const tot=inR.reduce((a,s)=>a+saleTotal(s),0);const by={},cnt={};inR.forEach(s=>{by[s.channel]=(by[s.channel]||0)+saleTotal(s);cnt[s.channel]=(cnt[s.channel]||0)+1;});return {tot,list:Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>({c,v,n:cnt[c],p:tot?v/tot:0}))};}
 /* pastel, one hue per channel; names and percentages carry the meaning, not the colour alone */
-const PIEC={store:'#AFC0D9',insta:'#F5AFCB',dk:'#F9BE9A',web:'#B7B9F6',telegram:'#9DD4F0',snapp:'#9FDDC6',whatsapp:'#CBE59F',torob:'#F3D98B',other:'#D8D3CB'};
+const PIEC={store:'#5468A8',insta:'#E5508A',dk:'#F27B35',web:'#7C6CF2',telegram:'#2BA8E8',snapp:'#1DB585',whatsapp:'#8CC43F',torob:'#E8B320',other:'#9A9488'};
 function donutSvg(list,size=148,stroke=20){const r=(size-stroke)/2,C=2*Math.PI*r;let off=0;const segs=list.map(x=>{const len=Math.max(0,x.p*C-(list.length>1?2:0));const s=`<circle r="${r}" cx="${size/2}" cy="${size/2}" fill="none" stroke="${PIEC[x.c]||'#a8a8a8'}" stroke-width="${stroke}" stroke-dasharray="${len.toFixed(1)} ${(C-len).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})" stroke-linecap="butt"/>`;off+=x.p*C;return s;}).join('');
   return `<svg class="donut" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><circle r="${r}" cx="${size/2}" cy="${size/2}" fill="none" stroke="var(--fill)" stroke-width="${stroke}"/>${segs}</svg>`;}
 function pieH(from,{compact=false}={}){const {tot,list}=chShares(from);if(!list.length)return `<div class="wnote">${ic('chart')}در این بازه فروشی نبود.</div>`;const top=list.slice(0,compact?4:6);
@@ -295,7 +296,7 @@ plistH=function(){const ps=filteredProducts();const pend=new Set(pendingAll().ma
 plistWide=function(ps,pend){const chs=p=>[...connectedCh().filter(c=>p.ch[c]&&p.ch[c].on),'store'].map(c=>chB(c,24)).join('');
   if(UI.pview==='variants')return `<div class="wcard tblcard"><div class="tbl vtbl"><div class="tr th"><span>کالا</span><span>کد کالا (SKU)</span><span>بارکد</span><span>قیمت پایه</span><span>موجودی</span></div>${ps.flatMap(p=>p.variants.map(v=>`<button class="tr" data-act="product|${p.id}"><span class="tcp">${thumbH(p,36)}<span class="grow"><b>${esc(p.name)}</b><small>${esc(vLabel(v))}</small></span></span><span class="ltr muted" style="text-align:right">${esc(v.sku)}</span><span class="num muted">${fa(v.barcode)}</span><span class="num">${money(vBase(p,v))}</span><span>${stBadge2(p,v)}</span></button>`)).join('')}</div></div>`;
   return `${discBanH()}<div class="wcard tblcard"><div class="tbl ptbl"><div class="tr th"><span>محصول</span><span>تنوع</span><span>موجودی</span><span>قیمت پایه</span><span>کانال‌ها</span><span>وضعیت</span></div>${ps.map(p=>{const many=new Set(p.variants.map(v=>vBase(p,v))).size>1;
-    return `<button class="tr" data-act="product|${p.id}"><span class="tcp">${thumbH(p,44)}<span class="grow"><b>${esc(p.name)}</b><small>${esc(catPath(p.cat))}</small></span></span><span class="num">${fa(p.variants.length)}</span><span class="num">${fa(totalStock(p))} عدد</span><span class="num">${many?'<small class="muted">از </small>':''}<b>${money(p.price)}</b>${discBest(p)?` <span class="dpill">${discValTxt(discBest(p))}</span>`:''}</span><span class="tbadges">${chs(p)}</span><span>${pStatus(p,pend)}</span></button>`;}).join('')}</div></div>`;};
+    return `<button class="tr" data-act="product|${p.id}"><span class="tcp">${thumbH(p,44)}<span class="grow"><b>${esc(p.name)}</b><small>${esc(catPath(p.cat))}</small></span></span><span class="num">${fa(p.variants.length)}</span><span class="num">${fa(totalStock(p))} عدد</span><span class="num tpr">${many?'<small class="muted">از</small>':''}<b>${money(p.price)}</b>${discBest(p)?`<span class="dpill">${discValTxt(discBest(p))}</span>`:''}</span><span class="tbadges">${chs(p)}</span><span>${pStatus(p,pend)}</span></button>`;}).join('')}</div></div>`;};
 const pvtogH=()=>`<div class="vtog"><button class="${UI.pview==='merged'?'on':''}" data-act="pview|merged" aria-label="محصول‌ها">${ic('stack')}</button><button class="${UI.pview==='variants'?'on':''}" data-act="pview|variants" aria-label="تنوع‌ها">${ic('list')}</button></div>`;
 const ptoolH=(nf)=>wide()?`<button class="chip" data-act="psortSheet">${ic('sort')}${SORTS[UI.psort]}</button><button class="chip ${nf?'on':''}" data-act="pfilter">${ic('filter')}فیلتر${nf?' · '+fa(nf):''}</button><span class="grow"></span>${pvtogH()}<button class="btn sm gray" data-act="discounts">${ic('pct')}تخفیف‌ها</button><button class="btn sm gray" data-act="stock">${ic('inbox')}به‌روزرسانی موجودی</button>`
   :`<button class="chip" data-act="psortSheet">${ic('sort')}${SORTS[UI.psort]}</button><button class="chip ${nf?'on':''}" data-act="pfilter">${ic('filter')}فیلتر${nf?' · '+fa(nf):''}</button><span class="grow"></span>${pvtogH()}`;
@@ -588,7 +589,7 @@ SettingsScreen=function SettingsScreen(){const st=S.settings;const lowTxt=st.low
   <div class="glabel">اعلان و هشدار</div><div class="glist">
     <div class="li"><div class="grow"><div class="t1">اعلان‌ها</div><div class="t2">خطای ارسال، موجودی کم، تمدید اشتراک</div></div>${tg(st.notif,'stNotif')}</div>
     ${li({title:'هشدار موجودی کم',sub:'برای همه محصولات؛ هر محصول می‌تواند جدا باشد',val:lowTxt,act:'lowSheet'})}</div>
-  <div class="glabel">قیمت</div><div class="glist">${li({title:'نرخ ارز و طلا',sub:'برای قیمت‌هایی که با دلار یا طلا ثبت شده‌اند',val:`دلار ${short(R_().usd)}`,act:'rates'})}</div>
+  <div class="glabel">قیمت</div><div class="glist">${li({title:'ارز پایه فروشگاه',sub:'محصول‌های تازه با این ارز قیمت می‌خورند',val:CURS[shopCur()].l,act:'shopCur'})}${li({title:'نرخ ارز و طلا',sub:'برای قیمت‌هایی که با دلار یا طلا ثبت شده‌اند',val:`دلار ${short(R_().usd)}`,act:'rates'})}</div>
   <div class="glabel">همگام‌سازی</div><div class="glist">
     <div class="li"><div class="grow"><div class="t1">ارسال خودکار موجودی</div><div class="t2">بعد از هر فروش یا ورود کالا، موجودی کانال‌ها به‌روز شود</div></div>${tg(st.autoStock,'autoStock')}</div></div>
   <div class="glabel">حالت‌های نمایشی</div><div class="glist">

@@ -312,10 +312,10 @@ UI.pieSel=UI.pieSel||{};
 donutSvg=function(list,size=148,stroke=20,sel=null,key='home'){const r=(size-stroke)/2,C=2*Math.PI*r;let off=0;const segs=list.map(x=>{const len=Math.max(0,x.p*C-(list.length>1?2:0));const on=sel===x.c;
   const s=`<circle class="seg ${sel?(on?'on':'dim'):''}" data-act="pieSel|${key}|${x.c}" r="${r}" cx="${size/2}" cy="${size/2}" fill="none" stroke="${PIEC[x.c]||'#a8a8a8'}" stroke-width="${on?stroke+6:stroke}" stroke-dasharray="${len.toFixed(1)} ${(C-len).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"><title>${(SCH[x.c]||SCH.other).name}</title></circle>`;off+=x.p*C;return s;}).join('');
   return `<svg class="donut" viewBox="-4 -4 ${size+8} ${size+8}" width="${size}" height="${size}"><circle r="${r}" cx="${size/2}" cy="${size/2}" fill="none" stroke="var(--fill)" stroke-width="${stroke}"/>${segs}</svg>`;};
-pieH=function(from,{compact=false,key='home'}={}){const {tot,list}=chShares(from);if(!list.length)return `<div class="wnote">${ic('chart')}در این بازه فروشی نبود.</div>`;const top=list.slice(0,compact?4:6);
+pieH=function(from,{compact=false,key='home'}={}){const {tot,list:_l}=chShares(from);const list=pieGroup(_l);if(!list.length)return `<div class="wnote">${ic('chart')}در این بازه فروشی نبود.</div>`;const top=list.slice(0,compact?4:6);
   let sel=UI.pieSel[key];const s=sel&&list.find(x=>x.c===sel);if(!s)sel=null;const [an,au]=amtParts(s?s.v:tot);
   const mid=s?`<div class="pc sel"><b class="num">${an}</b><small>${au}</small><i></i><span class="num">${fa(s.n)} فروش</span><span>میانگین ${amtParts(Math.round(s.v/s.n)).join(' ').replace(' تومان','')}</span></div>`:`<div class="pc"><b class="num">${short(tot)}</b><span>تومان</span></div>`;
-  return `<div class="pie ${compact?'compact':''} ${sel?'has':''}" data-pie="${key}" data-from="${from}" data-compact="${compact?1:''}"><div class="ptop"><div class="pwrap">${donutSvg(list,compact?152:172,compact?9:10,sel,key)}${mid}</div>
+  return `<div class="pie ${compact?'compact':''} ${sel?'has':''}" data-pie="${key}" data-from="${from}" data-compact="${compact?1:''}"><div class="ptop"><div class="pwrap">${donutSvg(list,compact?184:192,compact?9:10,sel,key)}${mid}</div>
     <div class="plg">${top.map(x=>`<button class="pl ${sel===x.c?'on':sel?'dim':''}" data-act="pieSel|${key}|${x.c}" aria-pressed="${sel===x.c}"><i style="background:${PIEC[x.c]||'#a8a8a8'}"></i><span class="grow">${(SCH[x.c]||SCH.other).name}</span><b class="num">${fa(Math.round(x.p*100))}٪</b></button>`).join('')}</div></div>
     <p class="phint">${ic('hand')}${sel?'برای دیدن کل فروش، دوباره بزنید':'روی هر کانال بزنید تا فروشش را ببینید'}</p></div>`;};
 const amtParts=v=>{const [d,u]=v>=1e9?[1e9,'میلیارد تومان']:v>=1e6?[1e6,'میلیون تومان']:v>=1e3?[1e3,'هزار تومان']:[1,'تومان'];const n=v/d;return [fa(n>=100||d===1?Math.round(n):Math.round(n*10)/10).replace('.','٫'),u];};
@@ -437,16 +437,16 @@ setInterval(()=>{try{sendBarSync();}catch(e){}},900);
 function sendInnerH(){const pend=pendingAll();const chs=[...new Set(pend.flatMap(x=>x.ch.map(c=>c.cid)))];const exp=chs.filter(c=>S.channels[c].status==='expired');const ok=chs.filter(c=>!exp.includes(c));
   return {ok,html:`<div class="sendhead"><div class="grow"><b>${fa(pend.length)} محصول آماده ارسال</b><span>به ${fa(ok.length)} کانال فرستاده می‌شود${exp.length?` · ${exp.map(c=>OCH[c].name).join('، ')} فعلاً نه`:''}</span></div><div class="chbs">${chs.map(c=>chB(c,30)).join('')}</div></div>
     ${exp.map(c=>`<button class="expcard" data-act="reconnect|${c}">${chB(c,34)}<span class="grow"><b>اتصال ${OCH[c].name} قطع شده</b><span>تا دوباره وصل نشوید، تغییرها به این کانال نمی‌رسد.</span></span><span class="btn sm danger">وصل شوید</span></button>`).join('')}
-    <div class="sendlist">${pend.map(({p,ch})=>{const by={};ch.forEach(c=>(by[c.cid]=by[c.cid]||[]).push(c));return `<div class="scard2"><div class="sch">${thumbH(p,44)}<div class="grow"><b>${esc(p.name)}</b><span>${fa(ch.length)} تغییر</span></div><button class="link" data-act="sendProd|${p.id}">دیدن${ic('chevL')}</button></div><div class="scl">${Object.entries(by).map(([cid,cs])=>`<div class="scr ${S.channels[cid].status==='expired'?'bad':''}">${chB(cid,26)}<span class="grow">${cs.map(c=>changeText(c).replace(OCH[cid].name+': ','').replace(' '+OCH[cid].name,'').replace('در '+OCH[cid].name,'')).join('، ')}</span>${S.channels[cid].status==='expired'?'<span class="xs red">منتظر اتصال</span>':''}</div>`).join('')}</div></div>`;}).join('')}</div>`};}
+    <div class="sendlist">${pend.map(({p,ch})=>{const by={};ch.forEach(c=>(by[c.cid]=by[c.cid]||[]).push(c));return `<div class="scard2"><div class="sch">${thumbH(p,44)}<div class="grow"><b>${esc(p.name)}</b><span>${fa(ch.length)} تغییر</span></div><button class="link" data-act="sendProd|${p.id}">دیدن${ic('chevL')}</button></div><div class="scl">${Object.entries(by).map(([cid,cs])=>`<div class="scr ${S.channels[cid].status==='expired'?'bad':''}">${chB(cid,26)}<span class="grow"><span class="sct">${cs.map(c=>changeText(c).replace(OCH[cid].name+': ','').replace(' '+OCH[cid].name,'').replace('در '+OCH[cid].name,'')).join('، ')}</span>${S.channels[cid].status==='expired'?'<span class="xs red">منتظر اتصال</span>':''}</span><span class="scact"><button class="scb" data-act="chgCancel|${p.id}|${cid}" aria-label="لغو این تغییر در ${OCH[cid].name}">لغو</button>${S.channels[cid].status==='expired'?`<button class="scb warn" data-act="reconnect|${cid}">وصل شوید</button>`:`<button class="scb pri" data-act="chgSend|${p.id}|${cid}" aria-label="ارسال این تغییر به ${OCH[cid].name}">ارسال</button>`}</span></div>`).join('')}</div></div>`;}).join('')}</div>`};}
 const sendMBody=()=>{const {ok,html}=sendInnerH();if(!pendingAll().length)return `<div class="pad">${emptyV('checkc','همه کانال‌ها به‌روزند','تغییری برای ارسال نیست.','بستن','sendClose')}</div>`;
-  return `<div class="smb">${html}</div><div class="smf"><button class="btn primary" data-act="sendGo" ${ok.length?'':'disabled'}>${ic('send')}${ok.length?`ارسال به ${fa(ok.length)} کانال`:'اول کانال را وصل کنید'}</button></div>`;};
+  return `<div class="smb">${html}</div><div class="smf"><button class="btn gray" data-act="sendClose">انصراف</button><button class="btn primary" data-act="sendGo" ${ok.length?'':'disabled'}>${ic('send')}${ok.length?`ارسال به ${fa(ok.length)} کانال`:'اول کانال را وصل کنید'}</button></div>`;};
 A.sendM=()=>{if(!pendingAll().length)return;const sh=sheet('ارسال تغییرات',sendMBody,{left:'بستن'});sh.el.classList.add('sendm');UI._sendSh=sh;};
 A.send=()=>A.sendM();
 A.sendClose=()=>{const sh=UI._sendSh;UI._sendSh=null;if(sh)sh.close();setTimeout(()=>{refresh();sendBarSync();},260);};
 A.sendProd=pid=>{const sh=UI._sendSh;UI._sendSh=null;if(sh)sh.close();setTimeout(()=>A.product(pid),280);};
 A.sendGo=()=>{const sh=UI._sendSh;if(!sh)return;const pend=pendingAll();const chs=[...new Set(pend.flatMap(x=>x.ch.map(c=>c.cid)))];const box=sh.el.querySelector('.sb')||sh.el;
   box.innerHTML=`<div class="smp"><div class="pad" style="text-align:center;padding-top:8px"><div class="sendorb" id="orb">${ic('send')}</div><h2 class="big" id="sph" style="margin-top:18px">در حال ارسال…</h2><p class="muted" id="spp" style="margin:6px 0 20px">چند ثانیه صبر کنید</p><div class="progress"><i id="spbar" style="width:4%"></i></div></div>
-    <div class="list">${chs.map(c=>`<div class="li" id="sp-${c}">${chB(c,34)}<div class="grow"><div class="t1">${OCH[c].name}</div><div class="t2">در صف</div></div><span class="sst"><i class="spin dark"></i></span></div>`).join('')}</div><div class="smf" id="spbtm" style="opacity:0;pointer-events:none"></div></div>`;
+    <div class="list">${chs.map(c=>`<div class="li" id="sp-${c}">${chB(c,34)}<div class="grow"><div class="t1">${OCH[c].name}</div><div class="t2">در صف</div></div><span class="sst"><i class="spin dark"></i></span></div>`).join('')}</div><div id="spstop"><button class="btn gray" data-act="sendStop">${ic('x')}توقف ارسال</button></div><div class="smf" id="spbtm" style="opacity:0;pointer-events:none;display:none"></div></div>`;
   const b=$('#spbtm',box);new MutationObserver(()=>b.querySelectorAll('[data-act="back"]').forEach(x=>x.dataset.act='sendClose')).observe(b,{childList:true});
   SendProgress.after(box,{chs,pend:pend.map(x=>({pid:x.p.id,ch:x.ch}))});};
 
@@ -486,8 +486,8 @@ obGo=function(fn,dir=1){const ob=$('#ob');const old=[...ob.children].filter(e=>e
   else if(old)old.remove();};
 });
 
-/* base price in تومان, ریال, دلار or طلا; the toman price follows today's rate */
-const CURS={toman:{l:'تومان',u:'تومان'},rial:{l:'ریال',u:'ریال'},usd:{l:'دلار',u:'دلار'},gold:{l:'طلا',u:'گرم طلا'}};const CURK=Object.keys(CURS);
+/* base price in تومان, دلار or طلا; the toman price follows today's rate. The shop picks one when it is created (Settings can change it); a product can use another */
+const CURS={toman:{l:'تومان',u:'تومان'},usd:{l:'دلار',u:'دلار'},gold:{l:'طلا',u:'گرم طلا'}};const CURK=Object.keys(CURS);
 const R_=()=>S.rates||(S.rates={usd:112500,gold:9850000,t:Date.now()-18*60e3});
 const faDec=x=>fa(String(+(+x).toFixed(3))).replace('.','٫');
 const parseDec=s=>{const t=String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/g,'.').replace(/[^0-9.]/g,'');return parseFloat(t)||0;};
@@ -509,7 +509,7 @@ ON.npCurAmt=(v,t)=>{const d=UI.np;const c=d.cur||'toman';let n=c==='rial'?parseN
 A.rates=()=>{const r={...R_()};const sh=sheet('نرخ ارز و طلا',()=>`<div class="pad"><p class="muted small lh m0">قیمت محصولاتی که با دلار یا طلا ثبت شده‌اند با این نرخ‌ها به تومان حساب می‌شود. با هر تغییر نرخ، قیمت کانال‌ها هم به‌روز می‌شود.</p>
   <div class="glist mt12"><div class="li"><span class="tile">${ic('globe')}</span><div class="grow"><div class="t1">دلار آمریکا</div><div class="t2">هر ۱ دلار</div></div><span class="inlwrap"><input class="inl num" inputmode="numeric" data-on="rateIn|usd" value="${money(r.usd)}"><span class="muted small">تومان</span></span></div>
   <div class="li"><span class="tile">${ic('crown')}</span><div class="grow"><div class="t1">طلای ۱۸ عیار</div><div class="t2">هر ۱ گرم</div></div><span class="inlwrap"><input class="inl num" inputmode="numeric" data-on="rateIn|gold" value="${money(r.gold)}"><span class="muted small">تومان</span></span></div>
-  <div class="li"><span class="tile">${ic('swap')}</span><div class="grow"><div class="t1">ریال</div><div class="t2">ثابت</div></div><span class="muted small">۱۰ ریال = ۱ تومان</span></div></div>
+</div>
   <p class="muted small m0 mt8">آخرین به‌روزرسانی: ${ago(R_().t)} · ${fa(S.products.filter(p=>p.cur==='usd'||p.cur==='gold'||p.variants.some(v=>v.cur==='usd'||v.cur==='gold')).length)} محصول با این نرخ‌ها قیمت می‌خورند</p></div>`,{left:'انصراف',right:'ذخیره',onRight:()=>{
     const ch=r.usd!==R_().usd||r.gold!==R_().gold;S.rates={...r,t:Date.now()};let k=0;
     if(ch)S.products.forEach(p=>{let hit=false;if((p.cur==='usd'||p.cur==='gold')&&p.camt){const np=toToman(p.camt,p.cur);if(np!==p.price){const d=np-p.price;p.price=np;p.variants.forEach(v=>{if(v.price&&!v.cur)v.price=Math.max(0,v.price+d);});hit=true;}}p.variants.forEach(v=>{if((v.cur==='usd'||v.cur==='gold')&&v.camt){const nv=toToman(v.camt,v.cur);if(nv!==v.price){v.price=nv;hit=true;}}});if(hit){p.price=Math.min(...p.variants.map(x=>vBase(p,x)));k++;}});
@@ -536,3 +536,59 @@ A.editVPrice=(pid,vid)=>{const p=P_(pid),v=V_(p,vid);const multi=p.variants.leng
   A.vppAll=()=>{if(cur==='toman'){const n=parseNum(($('#vpp')||{}).value||'');if(n)tom=n;}all=!all;sh.render();};setTimeout(()=>{const i=$('#vpp');i&&i.select();},400);};
 /* demo: one product priced in dollars, so the product page shows it */
 {const _t=topUpSales;topUpSales=function(){const n=_t();try{if(S&&!S.curDemo&&S.products){const r=R_();if(r.usd===112400)r.usd=112500;const b=S.products.find(x=>x.name==='کیف دوشی چرم');if(b&&!b.cur&&b.price){b.cur='usd';b.camt=Math.round(b.price/r.usd*100)/100;}S.curDemo=1;save();}}catch(e){}return n;};}
+
+/* ===== v4g ===== */
+/* channel share: channels under 3٪ join «دیگر», and every part of the ring keeps a real length, so none shows as a dot */
+function pieGroup(list){if(!list||list.length<2)return list||[];const big=[],small=[];list.forEach(x=>(x.p<0.03&&x.c!=='other'?small:big).push({...x}));if(!small.length)return big;
+  let o=big.find(x=>x.c==='other');if(!o){o={c:'other',v:0,n:0,p:0};big.push(o);}small.forEach(x=>{o.v+=x.v;o.n+=x.n;o.p+=x.p;});return big.sort((a,b)=>b.p-a.p);}
+donutSvg=function(list,size=168,stroke=10,sel=null,key='home'){const m=8,r=(size-stroke)/2-m,c=size/2,C=2*Math.PI*r,multi=list.length>1,G=multi?7:0,cap=multi?stroke:0;
+  const minA=multi?G+cap+12:0;let arcs=list.map(x=>x.p*C);const lo=arcs.map(a=>a<minA);const need=lo.reduce((t,f,i)=>t+(f?minA-arcs[i]:0),0);
+  if(need>0){const rest=arcs.reduce((t,a,i)=>t+(lo[i]?0:a),0);arcs=arcs.map((a,i)=>lo[i]?minA:a*(rest-need)/rest);}
+  let off=0;const segs=list.map((x,i)=>{const a=arcs[i];const dash=Math.max(.01,a-G-cap);const start=off+(G+cap)/2;off+=a;const on=sel===x.c;
+    return `<circle class="seg ${sel?(on?'on':'dim'):''}" data-act="pieSel|${key}|${x.c}" r="${r}" cx="${c}" cy="${c}" fill="none" stroke="${PIEC[x.c]||'#a8a8a8'}" stroke-linecap="${multi?'round':'butt'}" stroke-dasharray="${dash.toFixed(2)} ${(C-dash).toFixed(2)}" stroke-dashoffset="${(-start).toFixed(2)}" transform="rotate(-90 ${c} ${c})"><title>${(SCH[x.c]||SCH.other).name} · ${fa(Math.max(1,Math.round(x.p*100)))}٪</title></circle>`;}).join('');
+  return `<svg class="donut" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" style="--sw:${stroke}px">${segs}</svg>`;};
+
+/* send changes one by one: every product × channel row can be sent now or cancelled */
+const snapSig=(p,c)=>JSON.stringify(snapOf(p,c));
+{const _cf=changesFor;changesFor=function(p){const out=_cf(p);const h=S&&S.held&&S.held[p.id];if(!h)return out;return out.filter(x=>{const g=h[x.cid];if(!g)return true;if(g===snapSig(p,x.cid))return false;delete h[x.cid];return true;});};}
+const chgKindL=c=>c.kind==='price'||c.kind==='vprice'?'قیمت':c.kind==='stock'?'موجودی':c.kind==='new'?'محصول جدید':'حذف';
+function sendRe(){sendBarSync();const sh=UI._sendSh;if(!sh||!sh.el.isConnected)return;if(!pendingAll().length){A.sendClose();toast('همه تغییرها رسیدگی شد','');return;}const box=sh.el.querySelector('.sb')||sh.el;const st=box.scrollTop;box.innerHTML=sendMBody();box.scrollTop=st;}
+A.chgSend=(pid,cid,t)=>{const p=P_(pid);if(!p)return;if(S.channels[cid].status==='expired')return A.reconnect(cid);if(!online()){toast('اینترنت وصل نیست','هر وقت وصل شدید بفرستید','err');return;}
+  const row=t&&t.closest&&t.closest('.scr');if(row){row.classList.add('busy');row.querySelector('.scact').innerHTML='<i class="spin dark"></i>';}
+  setTimeout(()=>{const cs=changesFor(p).filter(x=>x.cid===cid);if(!cs.length){sendRe();return;}S.synced[p.id]=S.synced[p.id]||{};if(p.ch[cid]&&p.ch[cid].on)S.synced[p.id][cid]=snapOf(p,cid);else delete S.synced[p.id][cid];
+    if(S.held&&S.held[p.id])delete S.held[p.id][cid];S.channels[cid].last=Date.now();
+    S.versions.unshift({id:uid(),t:Date.now(),title:p.name,items:[{pid:p.id,lines:[...new Set(cs.map(chgKindL))]}],res:{[cid]:'ok'},prices:{[p.id]:p.price}});save();haptic();
+    if(row&&row.isConnected){row.querySelector('.scact').innerHTML=`<span class="st ok pop">${ic('checkc')}</span>`;row.querySelector('.sct').textContent=`به ${OCH[cid].name} فرستاده شد`;}
+    setTimeout(sendRe,650);},800+Math.random()*400);};
+A.chgCancel=(pid,cid)=>{const p=P_(pid);if(!p)return;const cs=changesFor(p).filter(x=>x.cid===cid);if(!cs.length)return sendRe();const snap=(S.synced[p.id]||{})[cid];p.ch[cid]=p.ch[cid]||{};
+  if(cs.some(x=>x.kind==='new'))p.ch[cid].on=false;
+  else if(cs.some(x=>x.kind==='remove'))p.ch[cid].on=true;
+  else if(snap&&cs.some(x=>x.kind==='price'||x.kind==='vprice')&&!discFor(p,cid)){p.ch[cid].price=snap.price;p.variants.forEach(v=>{const w=snap.vp&&snap.vp[v.id];if(v.ch&&v.ch[cid])delete v.ch[cid].price;if(w!=null&&w!==snap.price){v.ch=v.ch||{};v.ch[cid]={...(v.ch[cid]||{}),price:w};}});}
+  if(changesFor(p).some(x=>x.cid===cid)){S.held=S.held||{};(S.held[p.id]=S.held[p.id]||{})[cid]=snapSig(p,cid);}
+  save();haptic();toast('تغییر لغو شد',`${OCH[cid].name} همان‌طور که بود می‌ماند`);sendRe();};
+
+/* the shop's base currency: chosen once while creating the shop, used for every new product unless that product picks another; changed in Settings */
+const shopCur=()=>{const c=S&&S.settings&&S.settings.cur;return CURS[c]?c:'toman';};
+function curMigrate(){if(!S||!S.products)return;let k=0;S.products.forEach(p=>{if(p.cur==='rial'){delete p.cur;delete p.camt;k++;}p.variants.forEach(v=>{if(v.cur==='rial'){delete v.cur;delete v.camt;k++;}});});if(S.settings&&S.settings.cur==='rial'){S.settings.cur='toman';k++;}if(k)save();}
+try{curMigrate();}catch(e){}document.addEventListener('DOMContentLoaded',()=>{try{curMigrate();}catch(e){}});
+function npPriceH(d){if(!d.cur)d.cur=shopCur();const c=d.cur,base=shopCur(),other=c!==base||d.curOpen;const amt=d.amt!=null?d.amt:fromToman(d.price||0,c);const dec=c==='usd'||c==='gold';
+  const inp=c==='toman'?`<input class="num" inputmode="numeric" data-on="npPrice2" placeholder="۰" value="${d.price?money(d.price):''}">`:`<input class="num" inputmode="decimal" data-on="npCurAmt" placeholder="۰" value="${amt?faDec(amt):''}">`;
+  return `<div class="lbl">قیمت پایه</div>${other?`<div class="cursg">${seg(CURK.map(k=>CURS[k].l),CURK.indexOf(c),'npCurK')}</div>`:''}<div class="pricein">${inp}<span>${CURS[c].u}</span></div>
+    ${c!=='toman'?`<div class="curconv"><span id="npconv">${d.price?`≈ <b class="num">${money(d.price)}</b> تومان با نرخ امروز`:'معادل تومانی اینجا نشان داده می‌شود'}</span><button class="link" data-act="rates">${rateTxt(c)}${ic('chevL')}</button></div>`:''}
+    ${other?(c!==base?`<p class="muted small m0 mt8">ارز پایه فروشگاه ${CURS[base].l} است؛ این محصول با ${CURS[c].l} قیمت می‌خورد. <button class="link" data-act="npCurBase">برگشت به ${CURS[base].l}</button></p>`:''):`<button class="link mt8" data-act="npCurOpen">${ic('swap')}قیمت این محصول با ارز دیگر</button>`}`;}
+A.npCurOpen=()=>{UI.np.curOpen=true;haptic();npRender();};
+A.npCurBase=()=>{const d=UI.np;d.curOpen=false;A.npCurK(CURK.indexOf(shopCur()));};
+A.npCurK=i=>{const d=UI.np;const c=CURK[+i];if(c===d.cur){npRender();return;}d.cur=c;d.amt=d.price?fromToman(d.price,c):null;haptic();npRender();};
+ON.npCurAmt=(v)=>{const d=UI.np;const c=d.cur||shopCur();const n=parseDec(v);d.amt=n;d.price=toToman(n,c);
+  const e=$('#npconv');if(e)e.innerHTML=d.price?`≈ <b class="num">${money(d.price)}</b> تومان با نرخ امروز`:'معادل تومانی اینجا نشان داده می‌شود';if(d.err&&d.price){d.err='';const x=$('#npb .err-text');x&&x.remove();}};
+/* Settings › ارز پایه فروشگاه */
+A.shopCur=()=>{let c=shopCur();const sh=sheet('ارز پایه فروشگاه',()=>`<div class="pad"><p class="muted small lh m0">محصول‌های تازه با این ارز قیمت می‌خورند. قیمت محصول‌هایی که الان دارید عوض نمی‌شود؛ هر محصول هم می‌تواند ارز خودش را داشته باشد.</p>
+  <div class="glist mt12">${CURK.map(k=>`<button class="li" data-act="shopCurPick|${k}"><span class="tile">${ic(k==='usd'?'globe':k==='gold'?'crown':'tag')}</span><div class="grow"><div class="t1">${CURS[k].l}</div><div class="t2">${k==='toman'?'قیمت ثابت به تومان':rateTxt(k)}</div></div>${c===k?ic('checkc'):''}</button>`).join('')}</div>
+  ${c!=='toman'?`<button class="link mt12" data-act="rates">${ic('swap')}نرخ ارز و طلا</button>`:''}</div>`,{left:'انصراف',right:'ذخیره',onRight:()=>{S.settings.cur=c;save();sh.close();setTimeout(()=>{refresh();toast('ارز پایه ذخیره شد',`محصول‌های تازه با ${CURS[c].l} قیمت می‌خورند`);},260);}});
+  A.shopCurPick=k=>{c=k;haptic();sh.render();};};
+/* creating the shop: pick the currency prices are set in */
+document.addEventListener('DOMContentLoaded',()=>{if(typeof OBS==='undefined')return;const _s=OBS.Shop;OBS.Shop=function(){const h=_s();const o=UI.ob;const c=CURS[o.money]?o.money:'toman';
+    const blk=`<div class="obb obcur"><div class="lbl">قیمت‌ها را با چه ارزی می‌گذارید؟</div><div class="cursg">${seg(CURK.map(k=>CURS[k].l),CURK.indexOf(c),'obCur')}</div><p class="muted small m0 mt8 lh">پیش‌فرض همه محصول‌هاست. هر محصول می‌تواند ارز دیگری داشته باشد و از تنظیمات هم عوض می‌شود.</p></div>`;
+    const i=h.lastIndexOf('<div class="bottom">');return i<0?h+blk:h.slice(0,i)+blk+h.slice(i);};
+  A.obCur=i=>{UI.ob.money=CURK[+i];haptic();obRefresh();};
+  const _f=obFinish;obFinish=function(){const o=UI.ob;if(o&&!o.returning)S.settings.cur=CURS[o.money]?o.money:'toman';return _f();};A.obFinish=()=>obFinish();});

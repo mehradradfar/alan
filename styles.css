@@ -881,7 +881,7 @@ button.sbrand:hover{background:var(--fill)}
 .pie{display:flex;align-items:center;gap:18px}
 .pwrap{position:relative;flex:0 0 auto;display:grid;place-items:center}
 .pwrap .pc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.pwrap .pc b{font-size:17px;font-weight:650}.pwrap .pc span{font-size:11px;color:var(--text2)}
+.pwrap .pc b{font-size:17px;font-weight:650}.pwrap .pc>span:not(.chb){font-size:11px;color:var(--text2)}
 .plg{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
 .pl{display:flex;align-items:center;gap:8px;font-size:14px}.pl i{width:10px;height:10px;border-radius:3px;flex:0 0 auto}.pl b{font-weight:600}
 .wcard.w340 .pie{flex-direction:column;align-items:stretch}.wcard.w340 .pwrap{align-self:center}
@@ -1381,7 +1381,7 @@ button.sbrand:hover{background:var(--fill)}
 .plg .pl:hover{background:var(--soft)}
 .plg .pl.on{background:var(--fill)}.plg .pl.on b,.plg .pl.on span{font-weight:700}
 .plg .pl.dim{opacity:.45}
-.pie .pc span{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pie .pc>span:not(.chb){max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .phint{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--text3);margin:14px 0 0}.phint svg{width:14px;height:14px}
 .pdet{margin-top:16px;padding:14px;border-radius:18px;background:var(--soft);animation:vswap .3s var(--ease)}
 .pdh{display:flex;align-items:center;gap:10px}.pdh b{font-size:16px}
@@ -1506,9 +1506,9 @@ button.rlogo{cursor:pointer;border-radius:14px}
 .pwrap .pc.sel{gap:0;padding:0 18px}
 .pwrap .pc.sel b{font-size:22px;line-height:1.15}
 .pwrap .pc.sel small{font-size:10.5px;color:var(--text2);line-height:1.35}
-.pwrap .pc.sel i{width:22px;height:1.5px;border-radius:1px;background:var(--sep);margin:6px 0 4px}
-.pwrap .pc.sel span{font-size:11px;color:var(--text2);line-height:1.5;max-width:none;white-space:nowrap}
-.pwrap .pc.sel span.num{color:var(--text);font-weight:600;font-size:12px}
+.pwrap .pc.sel>i{width:22px;height:1.5px;border-radius:1px;background:var(--sep);margin:6px 0 4px}
+.pwrap .pc.sel>span:not(.chb){font-size:11px;color:var(--text2);line-height:1.5;max-width:none;white-space:nowrap}
+.pwrap .pc.sel>span.num{color:var(--text);font-weight:600;font-size:12px}
 .pie.compact .pwrap .pc.sel b{font-size:20px}
 /* «ارسال تغییرات»: a thin bar fixed at the top of every page */
 #sendbar{position:absolute;top:0;left:0;right:0;z-index:44;height:calc(30px + var(--sat));padding:var(--sat) 16px 0;display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--accent) 9%,var(--bg));color:var(--text);text-align:right;animation:fadeup .3s var(--ease)}
@@ -1542,10 +1542,10 @@ button.rlogo{cursor:pointer;border-radius:14px}
 .donut{overflow:visible}
 .donut .seg{stroke-width:var(--sw);transition:stroke-width .25s var(--ease),opacity .2s,filter .25s;cursor:pointer}
 .donut .seg:hover,.donut .seg.on{stroke-width:calc(var(--sw) + 6px);filter:drop-shadow(0 4px 8px rgba(0,0,0,.2))}
-.donut .seg.dim{opacity:.28}.donut .seg.dim:hover{opacity:.75}
+.donut .seg.dim{opacity:.42}.donut .seg.dim:hover{opacity:.8}
 .pwrap .pc .pcl{font-size:11px;color:var(--text2);max-width:none}
 .pwrap .pc.sel .chb{margin-bottom:6px}
-.pie.compact .pwrap .pc.sel i{display:none}.pie.compact .pwrap .pc.sel .chb{margin-bottom:3px}
+.pie.compact .pwrap .pc.sel>i{display:none}.pie.compact .pwrap .pc.sel .chb{margin-bottom:3px}
 .xl span:first-child{justify-content:flex-start}.xl span:last-child{justify-content:flex-end}
 /* sign-in on tablet and desktop */
 .obbrand{display:none}
@@ -1581,3 +1581,36 @@ button.rlogo{cursor:pointer;border-radius:14px}
 #dev:not([data-bp="m"]) .obl .scroll{flex:0 1 auto;min-height:0}
 #dev:not([data-bp="m"]) .obl .welcome{position:static;padding:44px 30px 6px}
 #dev:not([data-bp="m"]) .obl .otp-sugg{position:static;display:flex;justify-content:center;padding:18px 24px 26px;transform:none;left:auto;right:auto;bottom:auto}
+/* ===== v4g ===== */
+/* donut centre: sized to sit inside the ring; the channel badge keeps its own colours */
+.pwrap .pc.sel{padding:0 22px}
+.pwrap .pc.sel>i{margin:5px 0 3px}
+.pwrap .pc.sel .chb{margin-bottom:5px}
+.pie.compact .pwrap .pc.sel>span:last-child{font-size:10.5px}
+/* send changes: cancel before sending, stop while sending */
+.sheet.sendm .smf .btn.gray{flex:0 0 auto;width:auto;min-width:104px;padding:0 18px}.sheet.sendm .smf .btn.primary{flex:1;width:auto;min-width:0}
+.sheet.sendm #spstop{position:sticky;bottom:0;display:flex;padding:12px 20px calc(14px + var(--sab));background:linear-gradient(to top,var(--sheet) 70%,transparent)}
+.sheet.sendm #spstop .btn{flex:1}
+#spstop .btn[disabled]{opacity:.6}
+/* desktop products table: a narrower product column and room for the price with its discount */
+.ptbl .tr{grid-template-columns:minmax(210px,1fr) 56px 88px minmax(186px,.55fr) minmax(128px,.5fr) 116px;gap:14px}
+.ptbl .tr .tpr{display:flex;align-items:center;gap:5px;white-space:nowrap;min-width:0}
+.ptbl .tr .tpr small{font-size:12px}
+.ptbl .tr .tpr .dpill{margin:0 auto 0 0;flex:0 0 auto}
+.ptbl .tr.th span:nth-child(4){text-align:right}
+/* channel badges keep their own glyph colour wherever they sit (list rows set grey on spans) */
+.chb{color:#fff!important}
+.chb.shop{color:var(--on-shop)!important}
+.chb.oth{color:var(--text2)!important}
+.chb .chm{color:var(--text)!important}
+.chb svg{stroke:currentColor;color:inherit!important}
+/* send changes: per-row send and cancel */
+.scr{align-items:flex-start}.scr .chb{margin-top:1px}
+.scr>.grow{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.7}
+.scact{display:flex;align-items:center;gap:6px;flex:0 0 auto;min-height:28px}
+.scb{height:28px;padding:0 12px;border-radius:14px;font-size:12.5px;font-weight:600;background:var(--card);color:var(--text2);box-shadow:0 0 0 1px var(--sep);white-space:nowrap}
+.scb:hover{color:var(--text)}
+.scb.pri{background:var(--accent-soft);color:var(--accent);box-shadow:none}
+.scb.warn{background:var(--red-soft);color:var(--red);box-shadow:none}
+.scr.busy{opacity:.7}
+.scr.bad{opacity:1}.scr.bad .sct{opacity:.65}
