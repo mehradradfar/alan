@@ -1756,3 +1756,4 @@ button.rlogo{cursor:pointer;border-radius:14px}
 #dev[data-bp="m"] .gs kbd{display:none}
 .gscancel{font-size:15px;font-weight:500;color:var(--accent);padding:6px 2px;flex:0 0 auto}
 #dev[data-bp="d"] .pdsum-top .pimg{max-height:240px;aspect-ratio:auto;height:240px}
+.sdf .nw{white-space:nowrap}
