@@ -488,13 +488,13 @@ obGo=function(fn,dir=1){const ob=$('#ob');const old=[...ob.children].filter(e=>e
 
 /* base price in تومان, ریال, دلار or طلا; the toman price follows today's rate */
 const CURS={toman:{l:'تومان',u:'تومان'},rial:{l:'ریال',u:'ریال'},usd:{l:'دلار',u:'دلار'},gold:{l:'طلا',u:'گرم طلا'}};const CURK=Object.keys(CURS);
-const R_=()=>S.rates||(S.rates={usd:112400,gold:9850000,t:Date.now()-18*60e3});
+const R_=()=>S.rates||(S.rates={usd:112500,gold:9850000,t:Date.now()-18*60e3});
 const faDec=x=>fa(String(+(+x).toFixed(3))).replace('.','٫');
 const parseDec=s=>{const t=String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/g,'.').replace(/[^0-9.]/g,'');return parseFloat(t)||0;};
 const toToman=(v,c)=>c==='rial'?Math.round(v/10):c==='usd'?Math.round(v*R_().usd/1000)*1000:c==='gold'?Math.round(v*R_().gold/1000)*1000:Math.round(v);
 const fromToman=(v,c)=>c==='rial'?v*10:c==='usd'?Math.round(v/R_().usd*100)/100:c==='gold'?Math.round(v/R_().gold*1000)/1000:v;
 const rateTxt=c=>c==='usd'?`هر دلار ${money(R_().usd)} تومان`:c==='gold'?`هر گرم طلای ۱۸ عیار ${money(R_().gold)} تومان`:c==='rial'?'هر ۱۰ ریال، ۱ تومان':'';
-const curNote=p=>p.cur&&p.cur!=='toman'&&p.camt?`${p.cur==='rial'?money(p.camt):faDec(p.camt)} ${CURS[p.cur].u}`:'';
+const curNote=(p,v)=>{const o=v&&v.cur?v:p;return o.cur&&o.cur!=='toman'&&o.camt?`${o.cur==='rial'?money(o.camt):faDec(o.camt)} ${CURS[o.cur].u}`:'';};
 function npPriceH(d){const c=d.cur||'toman';const amt=d.amt!=null?d.amt:fromToman(d.price||0,c);const dec=c==='usd'||c==='gold';
   const inp=c==='toman'?`<input class="num" inputmode="numeric" data-on="npPrice2" placeholder="۰" value="${d.price?money(d.price):''}">`:`<input class="num" inputmode="${dec?'decimal':'numeric'}" data-on="npCurAmt" placeholder="۰" value="${amt?(dec?faDec(amt):money(amt)):''}">`;
   return `<div class="lbl">قیمت پایه</div><div class="cursg">${seg(CURK.map(k=>CURS[k].l),CURK.indexOf(c),'npCurK')}</div><div class="pricein">${inp}<span>${CURS[c].u}</span></div>
@@ -510,8 +510,29 @@ A.rates=()=>{const r={...R_()};const sh=sheet('نرخ ارز و طلا',()=>`<di
   <div class="glist mt12"><div class="li"><span class="tile">${ic('globe')}</span><div class="grow"><div class="t1">دلار آمریکا</div><div class="t2">هر ۱ دلار</div></div><span class="inlwrap"><input class="inl num" inputmode="numeric" data-on="rateIn|usd" value="${money(r.usd)}"><span class="muted small">تومان</span></span></div>
   <div class="li"><span class="tile">${ic('crown')}</span><div class="grow"><div class="t1">طلای ۱۸ عیار</div><div class="t2">هر ۱ گرم</div></div><span class="inlwrap"><input class="inl num" inputmode="numeric" data-on="rateIn|gold" value="${money(r.gold)}"><span class="muted small">تومان</span></span></div>
   <div class="li"><span class="tile">${ic('swap')}</span><div class="grow"><div class="t1">ریال</div><div class="t2">ثابت</div></div><span class="muted small">۱۰ ریال = ۱ تومان</span></div></div>
-  <p class="muted small m0 mt8">آخرین به‌روزرسانی: ${ago(R_().t)} · ${fa(S.products.filter(p=>p.cur==='usd'||p.cur==='gold').length)} محصول با این نرخ‌ها قیمت می‌خورند</p></div>`,{left:'انصراف',right:'ذخیره',onRight:()=>{
+  <p class="muted small m0 mt8">آخرین به‌روزرسانی: ${ago(R_().t)} · ${fa(S.products.filter(p=>p.cur==='usd'||p.cur==='gold'||p.variants.some(v=>v.cur==='usd'||v.cur==='gold')).length)} محصول با این نرخ‌ها قیمت می‌خورند</p></div>`,{left:'انصراف',right:'ذخیره',onRight:()=>{
     const ch=r.usd!==R_().usd||r.gold!==R_().gold;S.rates={...r,t:Date.now()};let k=0;
-    if(ch)S.products.forEach(p=>{if((p.cur==='usd'||p.cur==='gold')&&p.camt){const np=toToman(p.camt,p.cur);if(np!==p.price){const d=np-p.price;p.price=np;p.variants.forEach(v=>{if(v.price)v.price=Math.max(0,v.price+d);});k++;}}});
+    if(ch)S.products.forEach(p=>{let hit=false;if((p.cur==='usd'||p.cur==='gold')&&p.camt){const np=toToman(p.camt,p.cur);if(np!==p.price){const d=np-p.price;p.price=np;p.variants.forEach(v=>{if(v.price&&!v.cur)v.price=Math.max(0,v.price+d);});hit=true;}}p.variants.forEach(v=>{if((v.cur==='usd'||v.cur==='gold')&&v.camt){const nv=toToman(v.camt,v.cur);if(nv!==v.price){v.price=nv;hit=true;}}});if(hit){p.price=Math.min(...p.variants.map(x=>vBase(p,x)));k++;}});
     save();sh.close();setTimeout(()=>{if(UI.np&&UI.np.cur&&UI.np.amt)UI.np.price=toToman(UI.np.amt,UI.np.cur);refresh();toast('نرخ‌ها ذخیره شد',k?`قیمت ${fa(k)} محصول به‌روز شد`:'',k?'ok':'info');},260);}});
   ON.rateIn=(v,c,t)=>{r[c]=parseNum(v);};};
+
+/* ===== v4f ===== */
+/* product page «قیمت پایه»: the same currency choice as the price step */
+A.editVPrice=(pid,vid)=>{const p=P_(pid),v=V_(p,vid);const multi=p.variants.length>1;let all=!multi||(!v.cur&&!!p.cur);
+  const tgt=()=>all?p:v;let cur=(v.cur||p.cur||'toman');let amt=(v.cur?v.camt:p.cur?p.camt:null);let tom=vBase(p,v);if(amt==null)amt=fromToman(tom,cur);
+  const dec=()=>cur==='usd'||cur==='gold';const conv=()=>cur==='toman'?'':(tom?`≈ <b class="num">${money(tom)}</b> تومان با نرخ امروز`:'معادل تومانی اینجا نشان داده می‌شود');
+  const sh=sheet('قیمت پایه',()=>`<div class="pad"><div class="muted small center">${esc(p.name)}${multi?' · '+esc(vLabel(v)):''}</div>
+    <div class="cursg mt12">${seg(CURK.map(k=>CURS[k].l),CURK.indexOf(cur),'evpCur')}</div>
+    <div class="pricein">${cur==='toman'?`<input class="num" id="vpp" inputmode="numeric" data-on="numfmt" value="${tom?money(tom):''}">`:`<input class="num" id="vpp" inputmode="${dec()?'decimal':'numeric'}" data-on="evpAmt" value="${amt?(dec()?faDec(amt):money(amt)):''}">`}<span>${CURS[cur].u}</span></div>
+    ${cur!=='toman'?`<div class="curconv"><span id="evpconv">${conv()}</span><button class="link" data-act="rates">${rateTxt(cur)}${cur==='rial'?'':ic('chevL')}</button></div>`:''}
+    ${multi?`<div class="glist mt16"><div class="li"><div class="grow"><div class="t1">همین قیمت برای همه تنوع‌ها</div><div class="t2">${fa(p.variants.length)} تنوع</div></div>${tg(all,'vppAll')}</div></div>`:''}
+    <p class="muted small center lh">${cur==='usd'||cur==='gold'?'با هر تغییر نرخ در «نرخ ارز و طلا»، قیمت تومانی و قیمت کانال‌ها خودکار به‌روز می‌شود.':'قیمت هر کانال از روی استراتژی همان کانال حساب می‌شود. فروش دستی با همین قیمت ثبت می‌شود.'}</p></div>`,{right:'ذخیره',onRight:()=>{
+      if(cur==='toman')tom=parseNum($('#vpp').value);if(!tom){toast('قیمت را وارد کنید','','err');return false;}
+      if(all){p.variants.forEach(x=>{x.price=tom;delete x.cur;delete x.camt;});}else v.price=tom;p.price=Math.min(...p.variants.map(x=>vBase(p,x)));
+      const o=tgt();if(cur!=='toman'&&amt){o.cur=cur;o.camt=amt;}else{delete o.cur;delete o.camt;}if(all&&!multi){delete v.cur;delete v.camt;}
+      save();refresh();toast('قیمت پایه ذخیره شد',pendingCount()?'حالا آن را به کانال‌ها بفرستید':'');}});
+  A.evpCur=i=>{const c=CURK[+i];if(c===cur)return;if(cur==='toman'){const n=parseNum(($('#vpp')||{}).value||'');if(n)tom=n;}cur=c;amt=tom?fromToman(tom,c):null;if(c!=='toman'&&amt)tom=toToman(amt,c);sh.render();};
+  ON.evpAmt=(val,t)=>{let n=cur==='rial'?parseNum(val):parseDec(val);if(cur==='rial'&&t&&n){const f=money(n);if(t.value!==f)t.value=f;}amt=n;tom=toToman(n,cur);const e=$('#evpconv');if(e)e.innerHTML=conv();};
+  A.vppAll=()=>{if(cur==='toman'){const n=parseNum(($('#vpp')||{}).value||'');if(n)tom=n;}all=!all;sh.render();};setTimeout(()=>{const i=$('#vpp');i&&i.select();},400);};
+/* demo: one product priced in dollars, so the product page shows it */
+{const _t=topUpSales;topUpSales=function(){const n=_t();try{if(S&&!S.curDemo&&S.products){const r=R_();if(r.usd===112400)r.usd=112500;const b=S.products.find(x=>x.name==='کیف دوشی چرم');if(b&&!b.cur&&b.price){b.cur='usd';b.camt=Math.round(b.price/r.usd*100)/100;}S.curDemo=1;save();}}catch(e){}return n;};}

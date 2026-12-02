@@ -317,7 +317,7 @@ const thTxt=(p,v)=>{const o=p.low;const t=lowTh(p,v);return `${o?'':'پیش‌ف
 function vDetRows(p,v){return p.attrs.map((a,i)=>{const val=v.opts[i];const d=vDet(p,i,val);if(!d)return '';const parts=[];if(d.hex)parts.push(`${swH(d.hex,'sm')}<span class="ltr">${esc(d.hex.toUpperCase())}</span>`);(d.rows||[]).filter(r=>r[0]&&r[1]).forEach(r=>parts.push(`${esc(r[0])} ${esc(r[1])}`));
   if(!parts.length)return '';return li({title:`جزئیات ${esc(a.name)} ${esc(val)}`,sub:`<span class="vdv">${parts.join('<i class="ddot"></i>')}</span>`,act:`valDet|${p.id}|${i}|${encodeURIComponent(val)}`});}).join('');}
 function vInfoH(p,v){const det=vDetRows(p,v);return `<div class="glist">
-  ${li({title:'قیمت پایه',sub:[p.variants.length>1?'برای همین تنوع':'',curNote(p)].filter(Boolean).join(' · '),val:`<span class="num">${toman(vBase(p,v))}</span>`,act:`editVPrice|${p.id}|${v.id}`})}
+  ${li({title:'قیمت پایه',sub:[p.variants.length>1?'برای همین تنوع':'',curNote(p,v)].filter(Boolean).join(' · '),val:`<span class="num">${toman(vBase(p,v))}</span>`,act:`editVPrice|${p.id}|${v.id}`})}
   ${discRowH(p,v)}
   ${li({title:'موجودی انبار',val:`<span class="num" ${v.stock<=0?'style="color:var(--red)"':isLow(p,v)?'style="color:var(--orange)"':''}>${v.stock<=0?'تمام شد':fa(v.stock)+' عدد'}</span>`,act:`stock|${p.id}`})}
   ${li({title:'کد کالا (SKU)',val:`<span class="ltr">${esc(v.sku)}</span>`,act:'variants|'+p.id})}
