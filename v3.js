@@ -138,7 +138,7 @@ salesTblH=function(l){const g={};l.forEach(s=>{const d=sod(s.t);(g[d]=g[d]||[]).
 /* ---------- داشبورد ---------- */
 const qaH=()=>`<div class="qa">${[['bag','ثبت فروش','sale'],['box','محصول جدید','addProduct'],['inbox','به‌روزرسانی موجودی','stock'],['spark','دستیار هوشمند','ai']].map(([i,l,a])=>`<button data-act="${a}"><span class="c">${ic(i)}</span>${l}</button>`).join('')}</div>`;
 function homeM(){const now=Date.now(),t0=sod(now);const td=sumRange(t0,now+1),yd=sumRange(t0-DAY,now-DAY+1),w7=sumRange(t0-6*DAY,now+1),p7=sumRange(t0-13*DAY,t0-6*DAY);const vals=series(7,'rev');const low=lowStock(),recent=S.sales.slice(0,4);
-  return `<div class="top-safe"></div><div class="hdr"><button class="shopbtn" data-act="storeSw"><span class="sub">سلام ${esc(S.user.name.split(' ')[0])}</span><span class="title">${esc(S.user.shop)}${ic('chevD')}</span></button><button class="gbtn" data-act="notifs" aria-label="اعلان‌ها">${ic('bell')}${unread()?'<i class="badge"></i>':''}</button></div>
+  return `<div class="top-safe"></div><div class="hdr"><button class="shopbtn" data-act="storeSw"><span class="sub">سلام ${esc(S.user.name.split(' ')[0])}</span><span class="title">${esc(S.user.shop)}${ic('chevD')}</span></button><button class="gbtn" data-act="gsearch" aria-label="جستجو">${ic('search')}</button><button class="gbtn" data-act="notifs" aria-label="اعلان‌ها">${ic('bell')}${unread()?'<i class="badge"></i>':''}</button></div>
   <div class="scroll"><div class="stagger">
     <div class="kgrid">${kpiSet(td,yd)}</div>
     ${qaH()}
