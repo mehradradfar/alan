@@ -114,7 +114,7 @@ const kpiSet=(td,yd)=>kpiCard({tint:'blue',icon:'chart',label:'مبلغ فروش
 function best5(days=30){const since=sod(Date.now())-(days-1)*DAY,byP={};S.sales.forEach(s=>{if(s.status!=='done'||s.t<since)return;s.items.forEach(i=>{const o=byP[i.pid]=byP[i.pid]||{q:0,r:0};o.q+=i.qty;o.r+=i.qty*i.price;});});
   return Object.entries(byP).sort((a,b)=>b[1].q-a[1].q||b[1].r-a[1].r).slice(0,5);}
 function best5H(){const tops=best5(30);if(!tops.length)return `<div class="wnote">${ic('chart')}در ۳۰ روز اخیر فروشی نبود.</div>`;const mx=tops[0][1].q;
-  return `<div class="list flush best">${tops.map(([pid,o],i)=>{const p=P_(pid);return `<button class="li" data-act="product|${pid}"><span class="rank ${i===0?'r1':''}">${fa(i+1)}</span>${thumbH(p,40)}<div class="grow"><div class="t1">${esc(p?p.name:'محصول حذف‌شده')}</div><div class="bt"><i style="width:${Math.max(6,Math.round(o.q/mx*100))}%"></i></div></div><div class="bv"><b class="num">${fa(o.q)} عدد</b><span class="num">${short(o.r)}</span></div></button>`;}).join('')}</div>`;}
+  return `<div class="list flush best">${tops.map(([pid,o],i)=>{const p=P_(pid);return `<button class="li" data-act="product|${pid}"><span class="rank ${i===0?'r1':''}">${fa(i+1)}</span>${thumbH(p,40)}<div class="grow"><div class="t1">${esc(p?p.name:'محصول حذف‌شده')}</div></div><div class="bv"><b class="num">${fa(o.q)} عدد</b><span class="num">${short(o.r)}</span></div></button>`;}).join('')}</div>`;}
 function lowH(n=4){const low=lowStock();if(!low.length)return `<div class="wnote">${ic('checkc')}موجودی همه کالاها کافی است.</div>`;
   return `<div class="list flush">${low.slice(0,n).map(({p,v})=>`<button class="li" data-act="product|${p.id}">${thumbH(p,40)}<div class="grow"><div class="t1">${esc(p.name)}</div><div class="t2">${esc(vLabel(v))}</div></div>${stBadge2(p,v)}</button>`).join('')}</div>`;}
 const stBadge2=(p,v)=>v.stock<=0?`<span class="st err">${ic('xc')}تمام شد</span>`:isLow(p,v)?`<span class="st warn">${ic('alert')}${fa(v.stock)} عدد</span>`:`<span class="st ok">${ic('checkc')}${fa(v.stock)} عدد</span>`;
@@ -145,7 +145,7 @@ function homeM(){const now=Date.now(),t0=sod(now);const td=sumRange(t0,now+1),yd
     ${(hc=>`<div class="sec chsec"><div class="h2">روند فروش</div><div class="chctl">${hrSegH()}${hTogH()}</div></div><div class="chsub muted small">${hc.sub}</div>
     ${hc.vals.some(v=>v)?chartH(hc.vals,{type:UI.ht,hi:hc.vals.length-1,labels:hc.labels,step:hc.step,metric:'rev'}):`<div class="pad muted small" style="padding-block:28px;text-align:center">در ${fa(hc.n)} روز اخیر فروشی ثبت نشده.</div>`}`)(homeChart())}
     <div class="sec"><div class="h2">سهم کانال‌ها</div><span class="muted small">۷ روز اخیر</span></div><div class="pad">${pieH(t0-6*DAY,{compact:true})}</div>
-    <div class="sec"><div class="h2">موجودی کم</div>${low.length>3?`<button class="link" data-act="lowStock">همه ${fa(low.length)}${ic('chevL')}</button>`:''}</div><div class="pad">${lowH(3)}${low.length?`<button class="btn gray sm wfull" data-act="stock">${ic('inbox')}به‌روزرسانی موجودی</button>`:''}</div>
+    <div class="sec"><div class="h2">موجودی کم</div>${low.length>3?`<button class="link" data-act="lowStock">همه ${fa(low.length)}${ic('chevL')}</button>`:''}</div><div class="pad">${lowH(3)}${low.length?`<button class="btn gray sm wfull" data-act="lowStock">${ic('inbox')}به‌روزرسانی موجودی</button>`:''}</div>
     <div class="sec"><div class="h2">همگام‌سازی کانال‌ها</div></div><div class="pad">${syncH()}</div>
     <div class="sec"><div class="h2">پرفروش‌ها</div><span class="muted small">۳۰ روز اخیر</span></div><div class="pad">${best5H()}</div>
     <div class="sec"><div class="h2">فروش‌های اخیر ${unseenPill()}</div></div>
@@ -156,7 +156,7 @@ function homeW(){const now=Date.now(),t0=sod(now);const td=sumRange(t0,now+1),yd
   return `<div class="wpage"><div class="wcol">${wideHdr('داشبورد',`<button class="shopsw" data-act="storeSw" aria-label="تغییر فروشگاه">${esc(S.user.shop)}${ic('chevD')}</button><i class="bsep"></i>${dayFull(Date.now())} ${jLabel(Date.now())}`)}<div class="scroll"><div class="wwrap stagger">
     <div class="kgrid k4">${kpiSet(td,yd)}</div>
     <div class="hg3">${chart}<div class="wcard w340">${wch('سهم کانال‌ها','۷ روز اخیر')}${pieH(t0-6*DAY)}</div></div>
-    <div class="hg3 r2"><div class="wcard">${wch('موجودی کم',low.length?fa(low.length)+' تنوع':'',low.length>4?allLink('lowStock'):'')}${lowH(4)}${low.length?`<button class="btn gray sm" data-act="stock">${ic('inbox')}به‌روزرسانی موجودی</button>`:''}</div>
+    <div class="hg3 r2"><div class="wcard">${wch('موجودی کم',low.length?fa(low.length)+' تنوع':'',low.length>4?allLink('lowStock'):'')}${lowH(4)}${low.length?`<button class="btn gray sm" data-act="lowStock">${ic('inbox')}به‌روزرسانی موجودی</button>`:''}</div>
       <div class="wcard">${wch('پرفروش‌ها','۳۰ روز اخیر')}${best5H()}</div>
       <div class="wcard">${wch('همگام‌سازی کانال‌ها',pendingCount()?fa(pendingCount())+' محصول آماده ارسال':'همه به‌روزند')}${syncH()}</div></div>
     <div class="wcard">${wch(`فروش‌های اخیر ${unseenPill()}`,`امروز · ${fa(td.n)} فروش`,allLink('sales','همه فروش‌ها'))}${recent.length?(d?`<div class="tbl stbl">${salesHead()}${salesRowsT(recent)}</div>`:`<div class="list flush">${recent.map(saleRow).join('')}</div>`):emptyV('bag','هنوز فروشی ثبت نشده','اولین فروش را ثبت کنید.','ثبت فروش','sale')}</div>

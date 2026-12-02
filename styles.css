@@ -1627,10 +1627,6 @@ button.rlogo{cursor:pointer;border-radius:14px}
 .wcard.w340 .plg .pl{padding:3px 6px;font-size:13.5px}
 .wcard.w340 .phint{margin-top:8px}
 .pie.compact .plg{gap:0}.pie.compact .plg .pl{padding:3px 6px;font-size:13.5px}
-/* best sellers: the bar compares each product's units with the top seller; light, so it reads as a bar, not a border */
-.best .bt{height:4px;margin-top:8px;background:var(--fill)}
-.best .bt i{background:var(--accent);opacity:.55}
-.best .li:first-child .bt i{opacity:.9}
 /* ===== v4h ===== */
 /* scanner: a green check on the icon while a desktop scanner is ready */
 .scanbtn{position:relative}
