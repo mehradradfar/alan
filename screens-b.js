@@ -115,7 +115,7 @@ A.quickSale=pid=>{const p=P_(pid);if(totalStock(p)<=0)return toast('موجودی
 
 /* ===== CART ===== */
 A.cart=()=>{if(!cartN())return;push(CartScreen,{});};
-function cartSumH(){const c=S.cart;return `<div class="kv"><span class="k">جمع کالاها</span><span class="num">${money(cartSub())}</span></div>${c.discount?`<div class="kv"><span class="k">تخفیف</span><span class="num" style="color:var(--red)">−${money(c.discount)}</span></div>`:''}${c.extra?`<div class="kv"><span class="k">هزینه ارسال</span><span class="num">+${money(c.extra)}</span></div>`:''}<div class="hr"></div><div class="kv" style="font-weight:600;font-size:17px"><span>مبلغ نهایی</span><span class="num">${toman(cartTotal())}</span></div>`;}
+function cartSumH(){const c=S.cart;return `<div class="kv"><span class="k">جمع کالاها</span><span class="num">${money(cartSub())}</span></div>${c.discount?`<div class="kv"><span class="k">تخفیف</span><span class="num" style="color:var(--red)">−${money(c.discount)}</span></div>`:''}${c.extra?`<div class="kv"><span class="k">هزینه ارسال</span><span class="num">+${money(c.extra)}</span></div>`:''}${costLines(c)}<div class="hr"></div><div class="kv" style="font-weight:600;font-size:17px"><span>مبلغ نهایی</span><span class="num">${toman(cartTotal())}</span></div>`;}
 function CartScreen(){const c=S.cart;
   if(!c.items.length)return `${navBar('سبد فروش')}<div class="scroll no-tab">${emptyV('bag','سبد خالی است','از فهرست محصولات، کالا اضافه کنید.','افزودن کالا','cartBack')}</div>`;
   return `${navBar('سبد فروش',{trail:'trash',trailAct:'cartClear'})}${saleStepsH(1)}<div class="scroll no-tab">
@@ -134,11 +134,11 @@ ON.cartBuyer=v=>{S.cart.buyer=v;save();};
 ON.cartAmt=(v,k,t)=>{const n=parseNum(v);S.cart[k]=n;t.value=n?money(n):'';save();$('#csum').innerHTML=cartSumH();$('#cdone').innerHTML=`ثبت فروش<i class="bsep"></i><span class="num">${money(cartTotal())}</span>`;};
 A.cartDone=()=>{const c=S.cart;for(const i of c.items){const v=V_(P_(i.pid),i.vid);if(i.qty>v.stock)return toast('موجودی کافی نیست',`${P_(i.pid).name}: فقط ${fa(v.stock)} عدد`,'err');}
   const b=$('#cdone');b.innerHTML='<i class="spin"></i>';b.disabled=true;
-  setTimeout(()=>{const s={id:uid(),no:++S.seq,t:Date.now(),channel:c.channel,items:c.items.map(i=>({...i})),discount:c.discount,extra:c.extra,buyer:(c.cust&&c.cust.name||c.buyer||'').trim(),cust:cleanCust(c.cust),via:UI._saleVia||'manual',by:S.user.name,status:'done',seen:true};
+  setTimeout(()=>{const s={id:uid(),no:++S.seq,t:Date.now(),channel:c.channel,items:c.items.map(i=>({...i})),discount:c.discount,extra:c.extra,costs:(c.costs||[]).filter(x=>x.v).map(x=>({t:(x.t||'').trim(),v:x.v})),buyer:(c.cust&&c.cust.name||c.buyer||'').trim(),cust:cleanCust(c.cust),via:UI._saleVia||'manual',by:S.user.name,status:'done',seen:true};
     s.items.forEach(i=>{V_(P_(i.pid),i.vid).stock-=i.qty;});S.sales.unshift(s);
     let auto=0;if(S.settings.autoStock&&online()){connectedCh().forEach(cid=>{if(S.channels[cid].status!=='ok')return;s.items.forEach(i=>{const sn=(S.synced[i.pid]||{})[cid];if(sn&&sn.stock[i.vid]!=null){const pp=P_(i.pid);sn.stock[i.vid]=vStock(pp,V_(pp,i.vid),cid);auto=1;}});});}
     s.items.forEach(i=>{const v=V_(P_(i.pid),i.vid);if(v.stock<=S.settings.low&&S.settings.notif)notify('warn',`موجودی ${P_(i.pid).name} ${v.opts.length?vLabel(v)+' ':''}${v.stock?'کم شد':'تمام شد'}`,v.stock?`${fa(v.stock)} عدد مانده.`:'برای فروش دوباره، موجودی را به‌روز کنید.');});
-    S.cart={items:[],channel:c.channel,buyer:'',cust:null,discount:0,extra:0};UI._custOpen=false;UI._saleVia='';save();
+    S.cart={items:[],channel:c.channel,buyer:'',cust:null,discount:0,extra:0,costs:[]};UI._custOpen=false;UI._saleVia='';save();
     for(let i=UI.stack.length-2;i>=0;i--){const f=UI.stack[i].fn;if(f===SaleScreen||f===CartScreen){UI.stack[i].el.remove();UI.stack.splice(i,1);}}
     replace(SaleSuccess,{id:s.id,auto});},650);};
 function SaleSuccess({id,auto}){const s=S.sales.find(x=>x.id===id);const pend=pendingCount();

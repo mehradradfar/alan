@@ -79,7 +79,7 @@ function saleBuyerH(s){const c=custOf(s);
   if(!c)return `<div class="glist"><button class="li" data-act="custEdit|${s.id}"><span class="tile">${ic('user')}</span><div class="grow"><div class="t1">خریدار ثبت نشده</div><div class="t2">نام، موبایل و آدرس را اضافه کنید</div></div><span class="lnk">افزودن</span></button></div>`;
   return `<div class="glist">${c.name?kvRow('نام',esc(c.name)):''}${c.phone?kvRow('موبایل',`<span class="num">${fmtPhone(c.phone)}</span>`):''}${c.city?kvRow('شهر',esc(c.city)):''}${c.addr?kvRow('آدرس',`<span class="addr">${esc(c.addr)}</span>`,'top'):''}${c.postal?kvRow('کد پستی',`<span class="num">${fmtPostal(c.postal)}</span>`):''}${c.note?kvRow('یادداشت',esc(c.note),'top'):''}</div>`;}
 function saleItemsH(s){return `<div class="list flush">${s.items.map(i=>{const p=P_(i.pid);const v=p&&V_(p,i.vid);return `<button class="li" data-act="product|${i.pid}">${thumbH(p,44)}<div class="grow"><div class="t1">${esc(p?p.name:'محصول حذف‌شده')}</div><div class="t2">${v&&v.opts.length?esc(vLabel(v))+' · ':''}<span class="num">${fa(i.qty)} × ${money(i.price)}</span></div></div><span class="price num">${money(i.qty*i.price)}</span></button>`;}).join('')}</div>`;}
-function saleTotalsH(s){const sub=s.items.reduce((a,i)=>a+i.price*i.qty,0);return `<div class="sdtot"><div class="kv"><span class="k">جمع کالاها</span><span class="num">${money(sub)}</span></div>${s.discount?`<div class="kv"><span class="k">تخفیف</span><span class="num" style="color:var(--red)">−${money(s.discount)}</span></div>`:''}${s.extra?`<div class="kv"><span class="k">هزینه ارسال</span><span class="num">+${money(s.extra)}</span></div>`:''}<div class="hr"></div><div class="kv tot"><span>مبلغ نهایی</span><span class="num">${toman(saleTotal(s))}</span></div></div>`;}
+function saleTotalsH(s){const sub=s.items.reduce((a,i)=>a+i.price*i.qty,0);return `<div class="sdtot"><div class="kv"><span class="k">جمع کالاها</span><span class="num">${money(sub)}</span></div>${s.discount?`<div class="kv"><span class="k">تخفیف</span><span class="num" style="color:var(--red)">−${money(s.discount)}</span></div>`:''}${s.extra?`<div class="kv"><span class="k">هزینه ارسال</span><span class="num">+${money(s.extra)}</span></div>`:''}${costLines(s)}<div class="hr"></div><div class="kv tot"><span>مبلغ نهایی</span><span class="num">${toman(saleTotal(s))}</span></div></div>`;}
 function saleHeroH(s){const done=s.status==='done';return `<div class="sdhero"><span class="spill ${done?'ok':'err'}">${done?'ثبت‌شده':'لغوشده'}</span><div class="bignum num ${done?'':'strike'}">${money(saleTotal(s))}<small>تومان</small></div><div class="muted small">${fa(saleQty(s))} کالا · ${(SCH[s.channel]||SCH.other).name} · ${jLabel(s.t)} · ساعت ${timeStr(s.t)}</div></div>`;}
 SaleDetail=function SaleDetail({id}){const s=S.sales.find(x=>x.id===id);if(!s)return navBar('فروش')+emptyV('bag','این فروش پیدا نشد','','بازگشت','back');
   const done=s.status==='done';const more=`<button class="gbtn" data-act="saleMore|${id}" aria-label="کارهای بیشتر">${ic('dots')}</button>`;
@@ -108,7 +108,7 @@ function actMenu(t,items){const btn=t&&t.nodeType===1?t.closest('button'):null;
 function saleText(s){const c=SCH[s.channel]||SCH.other;const cu=custOf(s);const sub=s.items.reduce((a,i)=>a+i.price*i.qty,0);
   return [`${S.user.shop} · فروش ${fa(s.no)}${s.status!=='done'?' (لغوشده)':''}`,`${dayFull(s.t)} ${jLabel(s.t,true)} · ساعت ${timeStr(s.t)}`,`کانال: ${c.name} · روش ثبت: ${(VIA[s.via]||VIA.manual)[0]}`,'',
     'کالاها:',...s.items.map(i=>{const p=P_(i.pid);const v=p&&V_(p,i.vid);return `• ${p?p.name:'محصول حذف‌شده'}${v&&v.opts.length?' ('+vLabel(v)+')':''} × ${fa(i.qty)} — ${money(i.price*i.qty)} تومان`;}),'',
-    `جمع کالاها: ${money(sub)} تومان`,...(s.discount?[`تخفیف: ${money(s.discount)} تومان`]:[]),...(s.extra?[`هزینه ارسال: ${money(s.extra)} تومان`]:[]),`مبلغ نهایی: ${toman(saleTotal(s))}`,
+    `جمع کالاها: ${money(sub)} تومان`,...(s.discount?[`تخفیف: ${money(s.discount)} تومان`]:[]),...(s.extra?[`هزینه ارسال: ${money(s.extra)} تومان`]:[]),...(s.costs||[]).filter(x=>x.v).map(x=>`${x.t||'هزینه دیگر'}: ${money(x.v)} تومان`),`مبلغ نهایی: ${toman(saleTotal(s))}`,
     ...(cu?['',`خریدار: ${[cu.name,cu.phone?phoneTxt(cu.phone):''].filter(Boolean).join(' · ')}`,...(cu.addr||cu.city?[`آدرس: ${[cu.city,cu.addr].filter(Boolean).join('، ')}`]:[]),...(cu.postal?[`کد پستی: ${postalTxt(cu.postal)}`]:[])]:[])].join('\n');}
 function copyText(txt,ok){const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;top:0;right:0';document.body.appendChild(ta);ta.select();let r=false;try{r=document.execCommand('copy');}catch(e){}ta.remove();toast(r?ok:'کپی نشد',r?'هر جا خواستید بچسبانید':'دوباره امتحان کنید',r?'info':'err');};
   try{navigator.clipboard.writeText(txt).then(()=>toast(ok,'هر جا خواستید بچسبانید','info'),fb);}catch(e){fb();}}
@@ -128,7 +128,7 @@ function InvoiceScreen({id}){const s=S.sales.find(x=>x.id===id);if(!s)return nav
     <div class="invm"><div><span>شماره</span><b class="num">${fa(s.no)}</b></div><div><span>تاریخ</span><b>${jLabel(s.t,true)}</b></div><div><span>کانال</span><b>${c.name}</b></div></div>
     ${cu?`<div class="invb"><span>خریدار</span><b>${esc(cu.name||'—')}</b>${cu.phone?`<small class="num">${fmtPhone(cu.phone)}</small>`:''}${cu.addr||cu.city?`<small>${esc([cu.city,cu.addr].filter(Boolean).join('، '))}</small>`:''}${cu.postal?`<small>کد پستی <span class="num">${fmtPostal(cu.postal)}</span></small>`:''}</div>`:''}
     <div class="invt"><div class="ir ih"><span>کالا</span><span>جمع (تومان)</span></div>${s.items.map(i=>{const p=P_(i.pid);const v=p&&V_(p,i.vid);return `<div class="ir"><span><b>${esc(p?p.name:'محصول حذف‌شده')}</b><small>${v&&v.opts.length?esc(vLabel(v))+' · ':''}<span class="num">${fa(i.qty)} × ${money(i.price)}</span></small></span><span class="num">${money(i.qty*i.price)}</span></div>`;}).join('')}</div>
-    <div class="invs"><div class="kv"><span class="k">جمع کالاها</span><span class="num">${money(sub)}</span></div>${s.discount?`<div class="kv"><span class="k">تخفیف</span><span class="num">−${money(s.discount)}</span></div>`:''}${s.extra?`<div class="kv"><span class="k">هزینه ارسال</span><span class="num">+${money(s.extra)}</span></div>`:''}<div class="kv tot"><span>مبلغ قابل پرداخت</span><span class="num">${toman(saleTotal(s))}</span></div></div>
+    <div class="invs"><div class="kv"><span class="k">جمع کالاها</span><span class="num">${money(sub)}</span></div>${s.discount?`<div class="kv"><span class="k">تخفیف</span><span class="num">−${money(s.discount)}</span></div>`:''}${s.extra?`<div class="kv"><span class="k">هزینه ارسال</span><span class="num">+${money(s.extra)}</span></div>`:''}${costLines(s)}<div class="kv tot"><span>مبلغ قابل پرداخت</span><span class="num">${toman(saleTotal(s))}</span></div></div>
     ${done?'':'<div class="invx">لغوشده</div>'}<p class="invf">از خرید شما سپاسگزاریم</p></div>`;
   const btns=`<button class="btn gray" data-act="invCopy|${id}">${ic('copy')}کپی متن</button><button class="btn primary" data-act="invShare|${id}">${ic('send')}اشتراک‌گذاری</button>`;
   if(wide())return `<div class="wpage"><div class="wcol narrow"><div class="wnav"><button class="gbtn" data-act="back" aria-label="بازگشت">${ic('chevR')}</button><div class="wt"><span class="crumb">فروش ${fa(s.no)}</span><h1>فاکتور</h1></div><span class="grow"></span><button class="btn sm gray" data-act="invCopy|${id}">${ic('copy')}کپی متن</button><button class="btn sm primary" data-act="invShare|${id}">${ic('send')}اشتراک‌گذاری</button></div><div class="scroll no-tab"><div class="wwrap invwrap">${doc}</div></div></div></div>`;
@@ -594,3 +594,115 @@ document.addEventListener('DOMContentLoaded',()=>{if(typeof OBS==='undefined')re
     const i=h.lastIndexOf('<div class="bottom">');return i<0?h+blk:h.slice(0,i)+blk+h.slice(i);};
   A.obCur=i=>{UI.ob.money=CURK[+i];haptic();obRefresh();};
   const _f=obFinish;obFinish=function(){const o=UI.ob;if(o&&!o.returning)S.settings.cur=CURS[o.money]?o.money:'toman';return _f();};A.obFinish=()=>obFinish();});
+
+/* ===== v4h ===== */
+/* ---------- scanner: a scan adds the item where you are (sale → cart, stock update → its list) and closes the scanner; anywhere else it opens the product page ---------- */
+const findCode=code=>{const c=toEn(String(code||'')).trim().toLowerCase();if(!c)return null;let r=null;S.products.some(p=>{const v=p.variants.find(x=>toEn(x.barcode)===c||x.sku.toLowerCase()===c);if(v){r={p,v};return true;}return false;});return r;};
+const vName=(p,v)=>`${esc(p.name)}${v.opts.length?' · '+esc(vLabel(v)):''}`;
+function scanHit(p,v,tg){haptic();
+  if(tg==='sale'){if(v.stock<=0){toast('موجودی کافی نیست',`${p.name} تمام شده`,'err');return;}if(cartAdd(p.id,v.id,1)){UI._saleVia='scan';try{saleRefresh();}catch(e){refresh();}toast('به سبد اضافه شد',vName(p,v));}return;}
+  if(tg==='stock'){suAddScan(v.id);return;}
+  UI.vsel=UI.vsel||{};UI.vsel[p.id]=v.id;A.product(p.id);}
+deskScan=function(){const tg=scanTarget();
+  const what=tg==='sale'?'کالا به سبد فروش اضافه می‌شود و این پنجره بسته می‌شود.':tg==='stock'?'کالا به فهرست به‌روزرسانی اضافه می‌شود و این پنجره بسته می‌شود.':'صفحه همان کالا باز می‌شود.';
+  const sh=sheet('بارکدخوان',()=>`<div class="pad bscan"><div class="bsi"><span class="bsp"></span>${ic('scan')}</div><b class="bst">آماده خواندن بارکد</b><p class="bsd">بارکد کالا را با دستگاه بارکدخوان بخوانید؛ ${what}</p>
+    <div class="bsrow ok">${ic('checkc')}بارکدخوان وصل و آماده است<i class="bsep"></i>USB</div>
+    <label class="search bsin">${ic('scan')}<input id="bsq" inputmode="numeric" autocomplete="off" placeholder="یا بارکد را تایپ کنید و Enter بزنید" data-enter="bsEnter"></label>
+    <button class="textbtn bssim" data-act="bsSim">${ic('spark')}شبیه‌سازی خواندن بارکد</button>
+    <p class="bshelp">بارکدخوان USB یا بلوتوثی که مثل صفحه‌کلید کار می‌کند بدون نصب برنامه وصل می‌شود. وقتی تیک سبز کنار آیکون بارکدخوان هست، بدون باز کردن این پنجره هم می‌توانید بارکد بخوانید.</p></div>`,{left:'بستن'});
+  setTimeout(()=>{const i=$('#bsq');i&&i.focus();},80);
+  const hit=(p,v)=>{sh.close();setTimeout(()=>scanHit(p,v,tg),260);};
+  A.bsEnter=t=>{const r=findCode(t&&t.value);if(!r){toast('این بارکد پیدا نشد',fa(toEn(t&&t.value||'')),'err');if(t)t.value='';return;}hit(r.p,r.v);};
+  A.bsSim=()=>{const pool=S.products.flatMap(p=>p.variants.filter(v=>tg!=='sale'||v.stock>0).map(v=>({p,v})));const x=pool[Math.floor(Math.random()*pool.length)];if(x)hit(x.p,x.v);};};
+/* phones: the camera screen picks one item and closes */
+{const _sf=scanFound;scanFound=function(el,f){const pk=UI._scanPick;if(!pk)return _sf(el,f);if(!el||!el.isConnected)return;haptic();try{$('.frame',el).classList.add('hit');$('#shint',el).textContent='پیدا شد';}catch(e){}UI._scanPick=null;
+  setTimeout(()=>{const t=UI.stack[UI.stack.length-1];if(t&&t.fn===ScanScreen)pop();setTimeout(()=>pk(f.p,f.v),320);},380);};}
+const camPick=fn=>{UI._scanPick=fn;push(ScanScreen,{});};
+A.scan=()=>desk()?deskScan():camPick((p,v)=>scanHit(p,v,'find'));
+A.saleScan=()=>{UI._saleVia='scan';desk()?deskScan():camPick((p,v)=>scanHit(p,v,'sale'));};
+A.suScan=()=>desk()?deskScan():camPick((p,v)=>scanHit(p,v,'stock'));
+/* a desktop scanner types the code and Enter very fast: catch it anywhere outside a text field */
+{let buf='',last=0;document.addEventListener('keydown',e=>{try{if(!desk()||!S||!S.onboarded||(UI.ob&&UI.ob.cur))return;}catch(x){return;}const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;const now=Date.now();
+  if(/^\d$/.test(e.key)){buf=(now-last<70?buf:'')+e.key;last=now;return;}
+  if(e.key==='Enter'&&buf.length>=8&&now-last<150){const code=buf;buf='';const r=findCode(code);e.preventDefault();if(!r){toast('این بارکد پیدا نشد',fa(code),'err');return;}if(UI.overlay&&UI.overlay.close)UI.overlay.close();scanHit(r.p,r.v,scanTarget());return;}
+  if(e.key!=='Shift')buf='';});}
+
+/* ---------- به‌روزرسانی موجودی: you build the list (search, scan, pick from products and categories, or take all), so it works with a thousand SKUs ---------- */
+A.stock=pid=>{const id=typeof pid==='string'&&P_(pid)?pid:null;UI.su=suNew({pid:id});UI.su.items=id?P_(id).variants.map(v=>v.id):[];UI.su.sq='';push(StockScreen,{});};
+A.lowStock=()=>{UI.su=suNew({low:true});UI.su.items=lowStock().map(x=>x.v.id);UI.su.sq='';push(StockScreen,{});};
+const suItems=()=>UI.su.items||(UI.su.items=[]);
+const allV=()=>S.products.flatMap(p=>p.variants.map(v=>({p,v})));
+function suMatches(q){const t=toEn(q.trim()).toLowerCase();if(!t)return [];const out=[];S.products.forEach(p=>{const pn=p.name.includes(q.trim());p.variants.forEach(v=>{if(pn||v.sku.toLowerCase().includes(t)||toEn(v.barcode).includes(t)||vLabel(v).includes(q.trim()))out.push({p,v});});});return out;}
+function suResH(q){if(!q||!q.trim())return '';const m=suMatches(q);if(!m.length)return `<div class="sures-card"><div class="sures-none">${ic('search')}چیزی با «${esc(q.trim())}» پیدا نشد</div></div>`;const it=suItems();
+  return `<div class="sures-card">${m.slice(0,8).map(({p,v})=>{const inl=it.includes(v.id);return `<button class="li sures-r" data-act="${inl?'suGo':'suAdd'}|${v.id}">${thumbH(p,36)}<div class="grow"><div class="t1">${esc(p.name)}</div><div class="t2">${v.opts.length?esc(vLabel(v))+' · ':''}<span class="ltr">${esc(v.sku)}</span> · موجودی ${fa(v.stock)}</div></div>${inl?`<span class="sures-in">${ic('check')}در فهرست</span>`:`<span class="sures-add">${ic('plus')}افزودن</span>`}</button>`;}).join('')}${m.length>8?`<div class="sures-more">${fa(m.length-8)} مورد دیگر · دقیق‌تر بنویسید یا «انتخاب محصولات» را بزنید</div>`:''}</div>`;}
+function suEmptyH(){const low=lowStock().length,all=allV().length;
+  return `<div class="suempty"><div class="sue-ic">${ic('inbox')}</div><b>فهرست به‌روزرسانی خالی است</b><span>کالاهایی که موجودی‌شان عوض می‌شود را اضافه کنید:</span>
+    <div class="sue-ways"><div>${ic('search')}<span>نام، کد کالا یا بارکد را در کادر بالا بنویسید</span></div><div>${ic('scan')}<span>بارکد را با ${desk()?'بارکدخوان':'دوربین'} بخوانید؛ کالا خودش اضافه می‌شود</span></div><div>${ic('list')}<span>از فهرست محصولات و دسته‌ها انتخاب کنید</span></div></div>
+    <div class="sue-btns"><button class="btn sm gray" data-act="suPick">${ic('list')}انتخاب محصولات</button>${low?`<button class="btn sm gray" data-act="suLowAdd">${ic('alert')}موجودی کم · ${fa(low)}</button>`:''}<button class="btn sm gray" data-act="suAllAdd">همه تنوع‌ها · ${fa(all)}</button></div></div>`;}
+function suListH(){const it=suItems();if(!it.length)return suEmptyH();const groups=[],gi={};
+  it.forEach(vid=>{const f=suFind(vid);if(!f)return;let g=gi[f.p.id];if(!g){g=gi[f.p.id]={p:f.p,vs:[]};groups.push(g);}g.vs.push(f.v);});
+  return `<div class="sulh"><b>${fa(it.length)} تنوع در فهرست</b><span class="grow"></span><button class="link" data-act="suPick">${ic('plus')}افزودن</button><button class="link muted" data-act="suClear">پاک کردن فهرست</button></div>`+groups.map(g=>`<div class="sugrp"><div class="sugh">${thumbH(g.p,32)}<b class="grow">${esc(g.p.name)}</b>${g.p.variants.length>1?`<span class="muted small">${fa(g.vs.length)} از ${fa(g.p.variants.length)} تنوع</span>`:''}<button class="gbtn sm sudel" data-act="suDelP|${g.p.id}" aria-label="برداشتن ${esc(g.p.name)} از فهرست" title="برداشتن از فهرست">${ic('x')}</button></div><div class="glist">${g.vs.map(v=>suRow(g.p,v)).join('')}</div></div>`).join('');}
+const suStatH=()=>{const ch=suChanges();const it=suItems().length;const up=ch.reduce((a,c)=>a+Math.max(0,c.after-c.before),0),dn=ch.reduce((a,c)=>a+Math.max(0,c.before-c.after),0);
+  return `<div class="sust"><div><span>در فهرست</span><b class="num">${fa(it)}</b><small>تنوع</small></div><div><span>تغییر</span><b class="num">${fa(ch.length)}</b><small>تنوع</small></div></div>${ch.length?`<div class="sust2">${up?`<span class="up num">+${fa(up)}</span>`:''}${dn?`<span class="dn num">−${fa(dn)}</span>`:''}<span class="muted small">عدد</span></div>`:''}`;};
+const suAddBarH=()=>`<div class="suadd"><label class="search suq">${ic('search')}<input id="suq" data-on="suQ2" data-enter="suQEnter" placeholder="افزودن با نام، کد کالا یا بارکد" autocomplete="off" value="${esc(UI.su.sq||'')}"></label><button class="btn sm gray supk" data-act="suPick">${ic('list')}<span>انتخاب محصولات</span></button></div><div class="sures" id="sures">${suResH(UI.su.sq||'')}</div>`;
+const scanBtnH=act=>`<button class="gbtn scanbtn" data-act="${act}" aria-label="بارکدخوان" title="${desk()?'بارکدخوان وصل و آماده است':'خواندن بارکد'}">${ic('scan')}${desk()?'<i class="scanok"></i>':''}</button>`;
+StockScreen=function StockScreen(){const m=UI.su.mode;const xl=m==='excel';const body=xl?suXlsH():suListH();
+  const ctl=`<div class="sutop">${seg(SUMODES.map(k=>SUTAB[k]),SUMODES.indexOf(m),'suMode')}<p class="suhint">${SUM[m][1]}</p></div>`;
+  if(wide())return `<div class="wpage"><div class="wcol"><div class="wnav"><button class="gbtn" data-act="suClose" aria-label="بازگشت">${ic('chevR')}</button><div class="wt"><span class="crumb">محصولات</span><h1>به‌روزرسانی موجودی</h1></div><span class="grow"></span>${scanBtnH('suScan')}</div>
+    <div class="scroll no-tab"><div class="sugrid"><div class="sumain">${ctl}${xl?'':suAddBarH()}<div id="sul">${body}</div></div><aside class="suside"><div class="sucard"><b class="sut">${SUM[m][0]}</b><div id="sustat">${suStatH()}</div><div id="subtm" class="subtm2">${suBtmH()}</div><p class="muted small m0">قبل از ثبت، فهرست تغییرها را می‌بینید و می‌توانید توضیح بنویسید.</p></div></aside></div></div></div></div>`;
+  return `${navBar('به‌روزرسانی موجودی',{trail:'scan',trailAct:'suScan'}).replace('data-act="back"','data-act="suClose"')}${ctl}${xl?'':suAddBarH()}<div class="scroll no-tab" id="sul">${body}</div><div class="bottom subtm" id="subtm">${suBtmH()}</div>`;};
+StockScreen.after=el=>{const b=$('#subtm',el);if(b)new MutationObserver(()=>{const s=$('#sustat');if(s)s.innerHTML=suStatH();}).observe(b,{childList:true,subtree:true,characterData:true});};
+const suRelist=(flash)=>{const l=$('#sul');if(l)l.innerHTML=UI.su.mode==='excel'?suXlsH():suListH();const b=$('#subtm');if(b)b.innerHTML=suBtmH();const s=$('#sustat');if(s)s.innerHTML=suStatH();const r=$('#sures');if(r)r.innerHTML=suResH(UI.su.sq||'');
+  if(flash)requestAnimationFrame(()=>{const x=$('#sur-'+flash);if(x){x.scrollIntoView({block:'center',behavior:'smooth'});x.classList.remove('flash');void x.offsetWidth;x.classList.add('flash');}});};
+function suAddV(vids){const it=suItems();let n=0;vids.forEach(id=>{if(!it.includes(id)){it.push(id);n++;}});return n;}
+function suAddScan(vid){const f=suFind(vid);if(!f)return;if(UI.su.mode==='excel'){UI.su.mode='count';UI.su.vals={};UI.su.x=null;}suAddV([vid]);const cur=UI.su.vals[vid];UI.su.vals[vid]=(cur===''||cur==null?f.v.stock:+cur)+1;
+  const top=UI.stack[UI.stack.length-1];if(top&&top.fn===StockScreen&&!$('#suq'))refresh();suRelist(vid);toast('به فهرست اضافه شد',`${vName(f.p,f.v)} · موجودی ${fa(UI.su.vals[vid])}`,'info');}
+A.suAdd=vid=>{suAddV([vid]);UI.su.sq='';const i=$('#suq');if(i){i.value='';i.focus();}haptic();suRelist(vid);};
+A.suGo=vid=>{UI.su.sq='';const i=$('#suq');if(i)i.value='';suRelist(vid);};
+ON.suQ2=v=>{UI.su.sq=v;const r=$('#sures');if(r)r.innerHTML=suResH(v);};
+A.suQEnter=t=>{const q=(t&&t.value)||'';const ex=findCode(q);if(ex){A.suAdd(ex.v.id);return;}const m=suMatches(q).filter(x=>!suItems().includes(x.v.id));if(m.length===1)A.suAdd(m[0].v.id);};
+A.suDelP=pid=>{const p=P_(pid);UI.su.items=suItems().filter(id=>!p.variants.some(v=>v.id===id));p.variants.forEach(v=>delete UI.su.vals[v.id]);haptic();suRelist();};
+A.suClear=()=>{const go=()=>{UI.su.items=[];UI.su.vals={};suRelist();};if(suChanges().length)confirmSheet('فهرست پاک شود؟','عددهایی که وارد کرده‌اید هم پاک می‌شود.','پاک کردن',go);else go();};
+A.suLowAdd=()=>{const n=suAddV(lowStock().map(x=>x.v.id));haptic();suRelist();toast(n?`${fa(n)} تنوع با موجودی کم اضافه شد`:'همه در فهرست بودند','');};
+A.suAllAdd=()=>{const n=suAddV(allV().map(x=>x.v.id));haptic();suRelist();toast(`${fa(n)} تنوع اضافه شد`,'برای شمارش کامل انبار');};
+{const _m=A.suMode;A.suMode=i=>{_m(i);};}
+/* picker: products by category, with select all */
+A.suPick=()=>{UI.sp={q:'',cat:'',low:false,sel:[]};const it=suItems();const inL=p=>p.variants.every(v=>it.includes(v.id));
+  const list=()=>{const k=UI.sp;const q=k.q.trim();return S.products.filter(p=>(!k.cat||inCat(p,k.cat))&&(!q||p.name.includes(q)||p.variants.some(v=>v.sku.toLowerCase().includes(toEn(q).toLowerCase())||toEn(v.barcode).includes(toEn(q))))&&(!k.low||p.variants.some(v=>isLow(p,v))));};
+  const rowsH=()=>{const ps=list();const k=UI.sp;const pick=ps.filter(p=>!inL(p));const allOn=pick.length&&pick.every(p=>k.sel.includes(p.id));
+    return `<div class="dpkh"><span class="muted small">${fa(ps.length)} محصول</span>${pick.length?`<button class="link" data-act="spAll">${allOn?'برداشتن همه':`انتخاب همه (${fa(pick.length)})`}</button>`:''}</div><div class="glist">${ps.map(p=>{const done=inL(p),on=k.sel.includes(p.id);return `<button class="li ${done?'dim':''}" data-act="spT|${p.id}" ${done?'disabled':''}>${thumbH(p,40)}<div class="grow"><div class="t1">${esc(p.name)}</div><div class="t2">${fa(p.variants.length)} تنوع · موجودی ${fa(totalStock(p))}${done?' · در فهرست':''}</div></div><span class="ckb ${on||done?'on':''}">${ic('check')}</span></button>`;}).join('')||`<div class="wnote">${ic('search')}محصولی پیدا نشد.</div>`}</div>`;};
+  const vn=()=>UI.sp.sel.reduce((a,id)=>a+P_(id).variants.length,0);
+  const sh=sheet('انتخاب محصولات',()=>{const k=UI.sp;return `<div class="pad sppick"><label class="search">${ic('search')}<input id="spq" data-on="spQ" placeholder="نام، کد کالا یا بارکد" value="${esc(k.q)}" autocomplete="off"></label>
+    <div class="chips wrap mt8"><button class="chip ${!k.cat?'on':''}" data-act="spCat|">همه</button>${topCats().map(c=>`<button class="chip ${k.cat===c.id?'on':''}" data-act="spCat|${c.id}">${esc(c.name)}</button>`).join('')}<button class="chip ${k.low?'on':''}" data-act="spLow">${ic('alert')}موجودی کم</button></div>
+    ${k.cat&&subCats(k.cat).length?`<div class="chips wrap mt8 subchips">${subCats(k.cat).map(c=>`<button class="chip sm" data-act="spCat|${c.id}">${esc(c.name)}</button>`).join('')}</div>`:''}
+    <div id="spl" class="mt8">${rowsH()}</div></div>`;},{left:'انصراف',right:'افزودن',tall:true,onRight:()=>{const ids=UI.sp.sel.flatMap(id=>P_(id).variants.map(v=>v.id));if(!ids.length){toast('محصولی انتخاب نشده','','err');return false;}const n=suAddV(ids);setTimeout(()=>{suRelist();toast(`${fa(n)} تنوع به فهرست اضافه شد`,`${fa(UI.sp.sel.length)} محصول`);},260);}});
+  const sync=()=>{const l=$('#spl');if(l)l.innerHTML=rowsH();const r=sh.el.querySelector('[data-right],.sh-right,.right');const n=UI.sp.sel.length;const b=[...sh.el.querySelectorAll('button')].find(x=>/^افزودن/.test(x.textContent.trim())&&!x.closest('#spl'));if(b)b.textContent=n?`افزودن (${fa(n)})`:'افزودن';};
+  A.spT=pid=>{const s=UI.sp.sel;const i=s.indexOf(pid);if(i>=0)s.splice(i,1);else s.push(pid);haptic();sync();};
+  A.spAll=()=>{const ps=list().filter(p=>!inL(p)).map(p=>p.id);const s=UI.sp.sel;const allOn=ps.every(id=>s.includes(id));UI.sp.sel=allOn?s.filter(id=>!ps.includes(id)):[...new Set([...s,...ps])];haptic();sync();};
+  A.spCat=id=>{UI.sp.cat=id||'';sh.render();};A.spLow=()=>{UI.sp.low=!UI.sp.low;sh.render();};
+  ON.spQ=v=>{UI.sp.q=v;const l=$('#spl');if(l)l.innerHTML=rowsH();};setTimeout(()=>{const i=$('#spq');i&&!('ontouchstart' in window)&&i.focus();},350);};
+
+/* ---------- ثبت فروش: optional extra costs beside discount and shipping ---------- */
+function costLines(o){return ((o&&o.costs)||[]).filter(x=>x.v).map(x=>`<div class="kv"><span class="k">${esc(x.t||'هزینه دیگر')}</span><span class="num">+${money(x.v)}</span></div>`).join('');}
+const costSum=o=>((o&&o.costs)||[]).reduce((a,x)=>a+(+x.v||0),0);
+cartTotal=function(){const c=S.cart;return Math.max(0,cartSub()-(c.discount||0)+(c.extra||0)+costSum(c));};
+saleTotal=function(s){const sub=s.items.reduce((a,i)=>a+i.price*i.qty,0);return Math.max(0,sub-(s.discount||0)+(s.extra||0)+costSum(s));};
+const costsH=()=>{const c=S.cart;const l=c.costs||[];return `<div class="ccost">${l.map((x,k)=>`<div class="ccr"><input class="input" placeholder="عنوان، مثلاً بسته‌بندی" value="${esc(x.t||'')}" data-on="costT|${k}" aria-label="عنوان هزینه"><input class="input num" inputmode="numeric" placeholder="۰" value="${x.v?money(x.v):''}" data-on="costV|${k}" aria-label="مبلغ"><button class="gbtn sm" data-act="costDel|${k}" aria-label="حذف هزینه">${ic('x')}</button></div>`).join('')}<button class="link ccadd" data-act="costAdd">${ic('plus')}افزودن هزینه دیگر</button></div>`;};
+const cartTotSync=()=>{const cs=$('#csum');if(cs)cs.innerHTML=cartSumH();const b=$('#cnext')||$('#cdone');if(b)b.innerHTML=`ادامه: اطلاعات خریدار<i class="bsep"></i><span class="num">${money(cartTotal())}</span>`;};
+A.costAdd=()=>{const c=S.cart;(c.costs=c.costs||[]).push({t:'',v:0});save();refresh();setTimeout(()=>{const l=$$('.ccr input:first-child');const i=l[l.length-1];i&&i.focus();},60);};
+A.costDel=k=>{S.cart.costs.splice(+k,1);save();refresh();};
+ON.costT=(v,k)=>{S.cart.costs[+k].t=v;save();cartTotSync();};
+ON.costV=(v,k,t)=>{const n=parseNum(v);S.cart.costs[+k].v=n;if(t){const f=n?money(n):'';if(t.value!==f)t.value=f;}save();cartTotSync();};
+{const _c=CartScreen;CartScreen=function(...a){const h=_c(...a);return h.includes('<div id="csum"')?h.replace('<div id="csum"',costsH()+'<div id="csum"'):h;};}
+{const _p=posCartH;posCartH=function(...a){const h=_p(...a);const i=h.indexOf('<div class="pcf">');if(i<0)return h;const j=h.lastIndexOf('</div>',i);return h.slice(0,j)+costsH()+h.slice(j);};}
+
+/* ---------- search: the shortcut for this computer, and a scanner icon (a scan opens the product page) ---------- */
+const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
+const kbdK=()=>isMac?'⌘K':'Ctrl K';
+{const _g=A.gsearch;A.gsearch=(...a)=>{const r=_g(...a);const p=UI.gs&&UI.gs.p;if(p){const k=p.querySelector('.gsi kbd');if(k)k.insertAdjacentHTML('beforebegin',`<button class="gbtn sm gsscan scanbtn" data-act="gsScan" aria-label="خواندن بارکد" title="خواندن بارکد؛ صفحه کالا باز می‌شود">${ic('scan')}${desk()?'<i class="scanok"></i>':''}</button><kbd class="gsk">${kbdK()}</kbd>`);const h=p.querySelector('.gsh');if(h)h.insertAdjacentHTML('beforeend',` یا بارکد را بخوانید.`);}return r;};}
+A.gsScan=()=>{closeGS();setTimeout(()=>desk()?(()=>{const tg='find';deskScan();})():camPick((p,v)=>scanHit(p,v,'find')),120);};
+/* desktop header: the search button shows its shortcut */
+{const _w=wideHdr;wideHdr=function(...a){const h=_w(...a);return desk()?h.replace(/<button class="gbtn" data-act="gsearch" aria-label="جستجو">([\s\S]*?)<\/button>/,`<button class="gsbtn" data-act="gsearch" aria-label="جستجو (${kbdK()})">$1<span>جستجو</span><kbd>${kbdK()}</kbd></button>`):h;};}
+
+/* ---------- products: the discount banner in both views; the two view icons explain themselves ---------- */
+{const _pl=plistH;plistH=function(...a){const h=_pl(...a);return UI.pview==='variants'&&!h.includes('class="dban"')?discBanH()+h:h;};}
