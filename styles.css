@@ -1488,3 +1488,96 @@ button.rlogo{cursor:pointer;border-radius:14px}
 .bcin{margin-top:6px}
 .sec .link svg,.wch2 .link svg{width:15px;height:15px}
 .wch2 .link{display:inline-flex;align-items:center;gap:4px;font-size:14px}
+/* ===== v4d ===== */
+/* desktop home: one 3-column grid, so card edges line up row to row */
+.hg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
+.hg3>.wcard.g2{grid-column:span 2}
+#dev[data-bp="t"] .hg3{grid-template-columns:repeat(2,minmax(0,1fr))}
+#dev[data-bp="t"] .hg3>.wcard.g2,#dev[data-bp="t"] .hg3>.wcard.w340,#dev[data-bp="t"] .hg3.r2>.wcard:nth-child(3){grid-column:1/-1}
+/* chart: period beside the chart type */
+.chctl{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.rseg{display:inline-flex;background:var(--fill);border-radius:18px;padding:3px;gap:2px}
+.rseg button{height:30px;padding:0 10px;border-radius:15px;font-size:12.5px;color:var(--text2);white-space:nowrap;transition:background .2s,color .2s}
+.rseg button.on{background:var(--bg);color:var(--text);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.sec.chsec{justify-content:space-between}.sec.chsec .h2{white-space:nowrap}
+.chsub{padding:0 20px 4px;margin-top:-2px}
+.xl span{display:flex;justify-content:center;white-space:nowrap;min-width:0}
+/* channel share: the selected channel's numbers sit in the middle of the donut */
+.pwrap .pc.sel{gap:0;padding:0 18px}
+.pwrap .pc.sel b{font-size:22px;line-height:1.15}
+.pwrap .pc.sel small{font-size:10.5px;color:var(--text2);line-height:1.35}
+.pwrap .pc.sel i{width:22px;height:1.5px;border-radius:1px;background:var(--sep);margin:6px 0 4px}
+.pwrap .pc.sel span{font-size:11px;color:var(--text2);line-height:1.5;max-width:none;white-space:nowrap}
+.pwrap .pc.sel span.num{color:var(--text);font-weight:600;font-size:12px}
+.pie.compact .pwrap .pc.sel b{font-size:20px}
+/* «ارسال تغییرات»: a thin bar fixed at the top of every page */
+#sendbar{position:absolute;top:0;left:0;right:0;z-index:44;height:calc(30px + var(--sat));padding:var(--sat) 16px 0;display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--accent) 9%,var(--bg));color:var(--text);text-align:right;animation:fadeup .3s var(--ease)}
+#sendbar .sbi{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;flex:0 0 auto}#sendbar .sbi svg{width:12px;height:12px;stroke-width:2.4}
+#sendbar .grow{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sendbar .grow b{font-weight:700}
+#sendbar .sbg{display:inline-flex;align-items:center;gap:2px;font-size:12.5px;font-weight:700;color:var(--accent);white-space:nowrap}#sendbar .sbg svg{width:14px;height:14px}
+#dev.sb-on .layer:not(.obl){top:calc(30px + var(--sat))}
+#dev.sb-on .layer:not(.obl) .top-safe{height:10px}
+#dev[data-bp="t"] #sendbar{right:88px;padding:0 24px}
+#dev[data-bp="d"] #sendbar{right:248px;padding:0 32px}
+#dev[data-bp="d"][data-sc="1"] #sendbar{right:76px}
+@media (hover:hover){#sendbar:hover .sbg{text-decoration:underline}}
+/* the changes modal */
+.sheet.sendm .smb{display:flex;flex-direction:column;gap:12px;padding:0 20px 8px}
+.sheet.sendm .smb .sendhead,.sheet.sendm .smb .scard2,.sheet.sendm .smb .expcard{margin:0}
+.sheet.sendm .smf,.sheet.sendm #spbtm{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 20px calc(14px + var(--sab));background:linear-gradient(to top,var(--sheet) 70%,transparent)}
+.sheet.sendm .smf .btn{flex:1}
+.sheet.sendm .smp .list{margin:16px 0 0}
+#dev:not([data-bp="m"]) .sheet.sendm{width:min(560px,calc(100% - 48px))}
+/* sales (phone): status control with the date and channel as two icon buttons beside it */
+.sfrow.sfm{display:flex;align-items:center;gap:8px}.sfrow.sfm>.grow{min-width:0}
+.fib{position:relative;flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:var(--text);transition:background .2s,color .2s}
+.fib svg{width:20px;height:20px}.fib.on{background:var(--text);color:var(--bg)}
+.fibn{position:absolute;top:-3px;left:-3px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;font-style:normal;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg)}
+/* date range: space between the presets and the from/to fields */
+.dp .dpp{padding:0;margin:0 0 14px}
+/* desktop sales: one side padding for header, toolbar and list */
+#dev .wpage #sll:has(>.wwrap){padding:0}
+/* ===== v4e ===== */
+/* donut: thin ring, rounded ends; a hovered or picked part lifts */
+.donut{overflow:visible}
+.donut .seg{stroke-width:var(--sw);transition:stroke-width .25s var(--ease),opacity .2s,filter .25s;cursor:pointer}
+.donut .seg:hover,.donut .seg.on{stroke-width:calc(var(--sw) + 6px);filter:drop-shadow(0 4px 8px rgba(0,0,0,.2))}
+.donut .seg.dim{opacity:.28}.donut .seg.dim:hover{opacity:.75}
+.pwrap .pc .pcl{font-size:11px;color:var(--text2);max-width:none}
+.pwrap .pc.sel .chb{margin-bottom:6px}
+.pie.compact .pwrap .pc.sel i{display:none}.pie.compact .pwrap .pc.sel .chb{margin-bottom:3px}
+.xl span:first-child{justify-content:flex-start}.xl span:last-child{justify-content:flex-end}
+/* sign-in on tablet and desktop */
+.obbrand{display:none}
+#dev:not([data-bp="m"]) .obbrand{display:flex;position:absolute;z-index:5;background:var(--canvas);overflow:hidden}
+.obbw{display:flex;flex-direction:column;gap:14px;max-width:460px}
+.obblogo{display:flex;align-items:center;gap:10px}.obblogo .obblg{width:44px;height:44px}.obblogo b{font-size:22px;font-weight:800}
+.obbrand h2{font-size:30px;line-height:1.45;font-weight:800;margin:10px 0 0;text-wrap:balance}
+.obbrand p{font-size:15px;line-height:1.9;color:var(--text2);margin:0}
+.obprev{display:flex;flex-direction:column;gap:10px;margin:14px 0 4px}
+.obk,.obsy{background:var(--card);border-radius:22px;box-shadow:0 0 0 1px var(--sep),0 18px 40px rgba(0,0,0,.05);padding:16px 18px}
+.obk{display:flex;flex-direction:column;gap:2px;width:250px}.obk span{font-size:13px;color:var(--text2)}.obk b{font-size:28px;font-weight:800;display:flex;align-items:baseline;gap:6px}.obk b small{font-size:12px;font-weight:500;color:var(--text2)}.obk i{font-style:normal;font-size:12.5px;color:var(--green);font-weight:600}
+.obsy{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-inline-start:56px}.obsy>span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--green);white-space:nowrap}.obsy>span svg{width:18px;height:18px}
+.obchs{display:flex}.obchs>*{margin-inline-start:-8px;box-shadow:0 0 0 2.5px var(--card);border-radius:50%}.obchs>*:first-child{margin-inline-start:0}
+.obbl{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.obbl li{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--text)}.obbl li svg{width:20px;height:20px;padding:8px;box-sizing:content-box;border-radius:12px;background:var(--card);box-shadow:0 0 0 1px var(--sep);color:var(--text2)}
+#dev[data-bp="d"] .obl{background:var(--bg)}
+#dev[data-bp="d"] .obbrand{left:0;top:0;bottom:0;width:50%;align-items:center;justify-content:center;padding:48px}
+#dev[data-bp="d"] .obl>.screen{left:calc(75% - 230px);right:auto;width:460px;top:max(0px,calc(50% - 420px));bottom:max(0px,calc(50% - 420px));border-radius:0;box-shadow:none;background:var(--bg)}
+#dev[data-bp="t"] .obbrand{left:0;right:0;top:0;height:min(290px,30%);align-items:center;justify-content:center;padding:28px 40px}
+#dev[data-bp="t"] .obbw{max-width:560px;align-items:center;text-align:center;gap:10px}
+#dev[data-bp="t"] .obbrand h2{font-size:24px;margin:4px 0 0}#dev[data-bp="t"] .obbrand p{font-size:14px}
+#dev[data-bp="t"] .obprev,#dev[data-bp="t"] .obbl{display:none}
+#dev[data-bp="t"] .obl>.screen{left:calc(50% - 280px);right:calc(50% - 280px);top:calc(min(290px,30%) + 8px);bottom:32px}
+/* base price currency */
+.cursg{margin:0 0 10px}.cursg .seg{height:36px}.cursg .seg button{font-size:13px}
+.curconv{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--text2)}
+.curconv b{color:var(--text)}.curconv .link{font-size:12.5px;display:inline-flex;align-items:center;gap:2px}.curconv .link svg{width:14px;height:14px}
+/* sign-in on big screens: the form box hugs its content; the button sits right under it */
+#dev:not([data-bp="m"]) .obl>.screen{height:fit-content;max-height:calc(100% - 48px)}
+#dev[data-bp="d"] .obl>.screen{top:0;bottom:0;margin:auto 0}
+#dev[data-bp="t"] .obl>.screen{bottom:auto;max-height:calc(100% - min(290px,30%) - 40px)}
+#dev:not([data-bp="m"]) .obl .bottom{position:static;background:none;padding:22px 24px 26px}
+#dev:not([data-bp="m"]) .obl .scroll{flex:0 1 auto;min-height:0}
+#dev:not([data-bp="m"]) .obl .welcome{position:static;padding:44px 30px 6px}
+#dev:not([data-bp="m"]) .obl .otp-sugg{position:static;display:flex;justify-content:center;padding:18px 24px 26px;transform:none;left:auto;right:auto;bottom:auto}

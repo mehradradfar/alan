@@ -19,9 +19,9 @@ function chartSvg(vals,{type='bar',hi=-1,wide=false,W=360,H=160}={}){
     if(hi>=0)g+=`<circle class="cdot" cx="${pts[hi][0]}" cy="${pts[hi][1]}" r="4.5" fill="var(--bg)" stroke="var(--accent)" stroke-width="2.5"/>`;}
   vals.forEach((v,i)=>g+=`<rect x="${(X(i)-bw/2).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}" fill="transparent" data-act="ctip|${i}"/>`);
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="height:${H}px">${g}</svg>`;}
-function chartH(vals,{type='bar',hi=-1,labels=[],metric='rev',wide=false,h=0}={}){const H=h||160,n=vals.length;
-  const lab=labels.length?`<div class="xl" style="grid-template-columns:repeat(${n},1fr)">${labels.map(l=>`<span>${l}</span>`).join('')}</div>`:'';
-  return `<div class="chart" data-vals="${vals.join(',')}" data-m="${metric}" data-type="${type}" data-hi="${hi}" data-wide="${wide?1:''}" data-w="360" data-h="${H}" style="position:relative">${chartSvg(vals,{type,hi,wide,W:360,H})}<div class="tip" style="opacity:0"></div></div>${lab}`;}
+function chartH(vals,{type='bar',hi=-1,labels=[],metric='rev',wide=false,h=0,step=1}={}){const H=h||160,n=vals.length;
+  const lab=labels.length?`<div class="xl" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${labels.map(l=>`<span>${l}</span>`).join('')}</div>`:'';
+  return `<div class="chart" data-vals="${vals.join(',')}" data-m="${metric}" data-type="${type}" data-hi="${hi}" data-step="${step}" data-wide="${wide?1:''}" data-w="360" data-h="${H}" style="position:relative">${chartSvg(vals,{type,hi,wide,W:360,H})}<div class="tip" style="opacity:0"></div></div>${lab}`;}
 /* redraw each chart at the width it actually has, so bars and corners never stretch */
 function fitCharts(root){(root||document).querySelectorAll('.chart').forEach(ch=>{const cs=getComputedStyle(ch);const w=Math.round(ch.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0));if(w<40||Math.abs(w-(+ch.dataset.w||0))<2)return;
   const svg=ch.querySelector('svg');if(!svg)return;svg.outerHTML=chartSvg(ch.dataset.vals.split(',').map(Number),{type:ch.dataset.type,hi:+ch.dataset.hi,wide:!!ch.dataset.wide,W:w,H:+ch.dataset.h||160});ch.dataset.w=w;});}

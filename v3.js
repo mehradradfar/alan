@@ -82,7 +82,7 @@ const chartDayT=(n,i)=>sod(Date.now())-(n-1-i)*DAY;
 function chartShow(ch,i){const vals=ch.dataset.vals.split(',').map(Number);const n=vals.length;i=Math.max(0,Math.min(n-1,i));if(ch._i===i&&ch.querySelector('.tip').style.opacity==='1')return;ch._i=i;
   const W=+ch.dataset.w||360,H=+ch.dataset.h||160,mx=Math.max(...vals,1)*1.12,bw=W/n;const X=W-(i+.5)*bw,Y=H-(vals[i]/mx)*(H-8);
   const svg=ch.querySelector('svg');const r=svg.getBoundingClientRect(),cr=ch.getBoundingClientRect();const zk=cr.width/(ch.offsetWidth||cr.width)||1;
-  const tip=ch.querySelector('.tip');const t=chartDayT(n,i);tip.innerHTML=`<small>${i===n-1?'امروز':dayFull(t)} ${dateStr(t)}</small><b>${ch.dataset.m==='orders'?fa(vals[i])+' فروش':toman(vals[i])}</b>`;
+  const tip=ch.querySelector('.tip');const stp=+ch.dataset.step||1;const t=sod(Date.now())-(n-1-i)*stp*DAY;tip.innerHTML=`<small>${stp>1?`${jLabel(t-(stp-1)*DAY)} تا ${i===n-1?'امروز':jLabel(t)}`:`${i===n-1?'امروز':dayFull(t)} ${dateStr(t)}`}</small><b>${ch.dataset.m==='orders'?fa(vals[i])+' فروش':toman(vals[i])}</b>`;
   const xpx=(cr.right-(r.left+X/W*r.width))/zk;tip.style.right=Math.max(6,Math.min(ch.offsetWidth-tip.offsetWidth/2-6,xpx))+'px';tip.style.top=((Y/H*r.height+(r.top-cr.top))/zk-10)+'px';tip.style.opacity=1;
   $$('.cbar',ch).forEach((b,k)=>b.setAttribute('fill',k===i?'var(--accent)':'var(--fill2)'));
   const dot=$('.cdot',ch);if(dot){dot.setAttribute('cx',X);dot.setAttribute('cy',Y);}let gl=$('.cguide',ch);if(ch.dataset.type==='line'){if(!gl){svg.insertAdjacentHTML('afterbegin',`<line class="cguide" y1="0" y2="${H}" stroke="var(--sep)" stroke-width="1"/>`);gl=$('.cguide',ch);}gl.setAttribute('x1',X);gl.setAttribute('x2',X);gl.style.opacity=1;}
@@ -119,7 +119,7 @@ function lowH(n=4){const low=lowStock();if(!low.length)return `<div class="wnote
 const stBadge2=(p,v)=>v.stock<=0?`<span class="st err">${ic('xc')}تمام شد</span>`:isLow(p,v)?`<span class="st warn">${ic('alert')}${fa(v.stock)} عدد</span>`:`<span class="st ok">${ic('checkc')}${fa(v.stock)} عدد</span>`;
 function syncH(){const pend=pendingAll();const chs=connectedCh();const exp=chs.filter(c=>S.channels[c].status==='expired');
   const rows=chs.map(c=>{const st=S.channels[c];const bad=st.status==='expired';return `<button class="li" data-act="${bad?'reconnect':'channel'}|${c}">${chB(c,34)}<div class="grow"><div class="t1">${OCH[c].name}</div><div class="t2">${bad?'<span style="color:var(--red)">اتصال قطع شده</span>':'به‌روز · '+ago(st.last)}</div></div>${bad?'<span class="spill err">وصل شوید</span>':`<span class="st ok">${ic('checkc')}</span>`}</button>`;}).join('');
-  return `${pend.length?`<button class="sendcard" data-act="send"><span class="sc-ic">${ic('up')}</span><span class="grow"><b>${fa(pend.length)} محصول آماده ارسال</b><span>قیمت یا موجودی عوض شده و هنوز به کانال‌ها نرسیده</span></span><span class="btn sm primary">ارسال</span></button>`:''}<div class="list flush">${rows}</div>`;}
+  return `<div class="list flush">${rows}</div>`;}
 const unseenPill=()=>unseen().length?`<span class="upill">${fa(unseen().length)} بررسی‌نشده</span>`:'';
 
 /* ---------- sales rows: status is بررسی‌نشده / بررسی‌شده; a cancelled sale is struck through ---------- */
@@ -141,8 +141,8 @@ function homeM(){const now=Date.now(),t0=sod(now);const td=sumRange(t0,now+1),yd
   <div class="scroll"><div class="stagger">
     <div class="kgrid">${kpiSet(td,yd)}</div>
     ${qaH()}
-    <div class="sec"><div><div class="h2">فروش ۷ روز اخیر</div><div class="muted small">${toman(w7.rev)} · ${delta(w7.rev,p7.rev,'نسبت به هفته قبل')}</div></div>${vtogH(UI.ht,'ht').replace(/(<button[^>]*ht\|bar[^>]*>[\s\S]*?<\/button>)(<button[^>]*ht\|line[^>]*>[\s\S]*?<\/button>)/,'$2$1')}</div>
-    ${vals.some(v=>v)?chartH(vals,{type:UI.ht,hi:6,labels:dayLabels(7),metric:'rev'}):`<div class="pad muted small" style="padding-block:28px;text-align:center">در ۷ روز اخیر فروشی ثبت نشده.</div>`}
+    ${(hc=>`<div class="sec chsec"><div class="h2">روند فروش</div><div class="chctl">${hrSegH()}${hTogH()}</div></div><div class="chsub muted small">${hc.sub}</div>
+    ${hc.vals.some(v=>v)?chartH(hc.vals,{type:UI.ht,hi:hc.vals.length-1,labels:hc.labels,step:hc.step,metric:'rev'}):`<div class="pad muted small" style="padding-block:28px;text-align:center">در ${fa(hc.n)} روز اخیر فروشی ثبت نشده.</div>`}`)(homeChart())}
     <div class="sec"><div class="h2">سهم کانال‌ها</div><span class="muted small">۷ روز اخیر</span></div><div class="pad">${pieH(t0-6*DAY,{compact:true})}</div>
     <div class="sec"><div class="h2">موجودی کم</div>${low.length>3?`<button class="link" data-act="lowStock">همه ${fa(low.length)}${ic('chevL')}</button>`:''}</div><div class="pad">${lowH(3)}${low.length?`<button class="btn gray sm wfull" data-act="stock">${ic('inbox')}به‌روزرسانی موجودی</button>`:''}</div>
     <div class="sec"><div class="h2">همگام‌سازی کانال‌ها</div></div><div class="pad">${syncH()}</div>
@@ -151,11 +151,11 @@ function homeM(){const now=Date.now(),t0=sod(now);const td=sumRange(t0,now+1),yd
     <div class="list">${recent.length?recent.map(saleRow).join(''):emptyV('bag','هنوز فروشی ثبت نشده','اولین فروش را ثبت کنید تا اینجا ببینید.','ثبت فروش','sale')}</div>
   </div></div>`;}
 function homeW(){const now=Date.now(),t0=sod(now);const td=sumRange(t0,now+1),yd=sumRange(t0-DAY,now-DAY+1),w7=sumRange(t0-6*DAY,now+1),p7=sumRange(t0-13*DAY,t0-6*DAY);const vals=series(7,'rev');const d=desk();const low=lowStock();const recent=S.sales.slice(0,6);
-  const chart=`<div class="wcard g2">${wch('فروش ۷ روز اخیر',`${toman(w7.rev)} · ${delta(w7.rev,p7.rev,'نسبت به هفته قبل')}`,vtogH(UI.ht,'ht').replace(/(<button[^>]*ht\|bar[^>]*>[\s\S]*?<\/button>)(<button[^>]*ht\|line[^>]*>[\s\S]*?<\/button>)/,'$2$1'))}${vals.some(v=>v)?chartH(vals,{type:UI.ht,hi:6,labels:dayLabels(7),metric:'rev',wide:true,h:d?220:190}):`<div class="wnote">${ic('chart')}در ۷ روز اخیر فروشی ثبت نشده.</div>`}</div>`;
+  const hc=homeChart();const chart=`<div class="wcard g2">${wch(hc.title,hc.sub,`<div class="chctl">${hrSegH()}${hTogH()}</div>`)}${hc.vals.some(v=>v)?chartH(hc.vals,{type:UI.ht,hi:hc.vals.length-1,labels:hc.labels,step:hc.step,metric:'rev',wide:true,h:d?220:190}):`<div class="wnote">${ic('chart')}در ${fa(hc.n)} روز اخیر فروشی ثبت نشده.</div>`}</div>`;
   return `<div class="wpage"><div class="wcol">${wideHdr('داشبورد',`<button class="shopsw" data-act="storeSw" aria-label="تغییر فروشگاه">${esc(S.user.shop)}${ic('chevD')}</button><i class="bsep"></i>${dayFull(Date.now())} ${jLabel(Date.now())}`)}<div class="scroll"><div class="wwrap stagger">
     <div class="kgrid k4">${kpiSet(td,yd)}</div>
-    <div class="wrow">${chart}<div class="wcard w340">${wch('سهم کانال‌ها','۷ روز اخیر')}${pieH(t0-6*DAY)}</div></div>
-    <div class="wrow eq3"><div class="wcard">${wch('موجودی کم',low.length?fa(low.length)+' تنوع':'',low.length>4?allLink('lowStock'):'')}${lowH(4)}${low.length?`<button class="btn gray sm" data-act="stock">${ic('inbox')}به‌روزرسانی موجودی</button>`:''}</div>
+    <div class="hg3">${chart}<div class="wcard w340">${wch('سهم کانال‌ها','۷ روز اخیر')}${pieH(t0-6*DAY)}</div></div>
+    <div class="hg3 r2"><div class="wcard">${wch('موجودی کم',low.length?fa(low.length)+' تنوع':'',low.length>4?allLink('lowStock'):'')}${lowH(4)}${low.length?`<button class="btn gray sm" data-act="stock">${ic('inbox')}به‌روزرسانی موجودی</button>`:''}</div>
       <div class="wcard">${wch('پرفروش‌ها','۳۰ روز اخیر')}${best5H()}</div>
       <div class="wcard">${wch('همگام‌سازی کانال‌ها',pendingCount()?fa(pendingCount())+' محصول آماده ارسال':'همه به‌روزند')}${syncH()}</div></div>
     <div class="wcard">${wch(`فروش‌های اخیر ${unseenPill()}`,`امروز · ${fa(td.n)} فروش`,allLink('sales','همه فروش‌ها'))}${recent.length?(d?`<div class="tbl stbl">${salesHead()}${salesRowsT(recent)}</div>`:`<div class="list flush">${recent.map(saleRow).join('')}</div>`):emptyV('bag','هنوز فروشی ثبت نشده','اولین فروش را ثبت کنید.','ثبت فروش','sale')}</div>
@@ -205,7 +205,7 @@ A.chfTog=c=>{const s=UI._chs;const i=s.indexOf(c);if(i>=0)s.splice(i,1);else s.p
 const chfLabel=()=>!UI.sch.length?'همه کانال‌ها':UI.sch.length===1?(SCH[UI.sch[0]]||SCH.other).name:`${fa(UI.sch.length)} کانال`;
 
 /* ---------- فروش‌ها: today by default; date + channel + status; the 30-day card opens the report ---------- */
-Object.assign(UI,{sst:UI.sst||0,sq2:UI.sq2||'',sr:UI.sr||{p:'today'},sch:UI.sch||[]});
+Object.assign(UI,{sst:UI.sst||0,sq2:UI.sq2||'',sr:UI.sr||{p:'30'},sch:UI.sch||[]});
 function sparkSvg(vals,w=96,h=34){const mx=Math.max(...vals,1),n=vals.length;const pts=vals.map((v,i)=>[(w-(i/(n-1))*w).toFixed(1),(h-2-(v/mx)*(h-6)).toFixed(1)]);return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;}
 function insightH(){const now=Date.now(),t0=sod(now);const cur=sumRange(t0-29*DAY,now+1),prev=sumRange(t0-59*DAY,t0-29*DAY);
   return `<button class="insight" data-act="report"><div class="grow"><span class="il">۳۰ روز گذشته</span><div class="iv"><b class="num">${cmpNum(cur.rev,cmpScale(cur.rev))}</b><small>${cmpUnit(cmpScale(cur.rev))}</small></div><span class="small">${delta(cur.rev,prev.rev,'نسبت به ۳۰ روز قبل')} · ${fa(cur.n)} فروش</span></div><span class="spark">${sparkSvg(series(30,'rev'))}</span><span class="ilink">گزارش${ic('chevL')}</span></button>`;}
@@ -229,7 +229,9 @@ salesListH=function(){const l=salesFiltered();const q=(UI.sq2||'').trim();const 
   return sum+note+Object.entries(g).sort((a,b)=>b[0]-a[0]).map(([d,ss])=>{d=+d;const tot=ss.filter(s=>s.status==='done').reduce((a,s)=>a+saleTotal(s),0);
     return `${multi?`<div class="dayh"><div class="grow"><b>${dayLbl(d)}</b><span>${jLabel(d)}</span></div><span class="num">${fa(ss.length)} فروش · ${toman(tot)}</span></div>`:''}<div class="list">${ss.map(saleRow).join('')}</div>`;}).join('');};
 const stSegH=()=>{const un=salesBase().filter(isNew).length;return seg(['همه',`بررسی‌نشده${un?' '+fa(un):''}`,'لغوشده'],UI.sst,'sst');};
-const sfH=()=>`<div class="sbarf"><button class="chip fchip ${UI.sr.p!=='today'?'on':''}" data-act="range|sr" aria-label="بازه زمانی">${ic('calendar')}<span>${rangeLabel(UI.sr)}</span>${ic('chevD')}</button><button class="chip fchip ${UI.sch.length?'on':''}" data-act="chFilter" aria-label="کانال فروش">${UI.sch.length===1?chB(UI.sch[0],20):ic('store')}<span>${chfLabel()}</span>${ic('chevD')}</button>${wide()?`<div class="sfseg">${stSegH()}</div>`:''}</div>${wide()?'':`<div class="sfrow">${stSegH()}</div>`}`;
+const sfH=()=>{const rOn=UI.sr.p!=='30',cOn=UI.sch.length>0;
+  if(!wide())return `<div class="sfrow sfm"><div class="grow">${stSegH()}</div><button class="fib ${rOn?'on':''}" data-act="range|sr" aria-label="بازه زمانی: ${rangeLabel(UI.sr)}" title="${rangeLabel(UI.sr)}">${ic('calendar')}</button><button class="fib ${cOn?'on':''}" data-act="chFilter" aria-label="کانال فروش: ${chfLabel()}" title="${chfLabel()}">${UI.sch.length===1?chB(UI.sch[0],22):ic('store')}${UI.sch.length>1?`<i class="fibn num">${fa(UI.sch.length)}</i>`:''}</button></div>`;
+  return `<div class="sbarf"><button class="chip fchip ${rOn?'on':''}" data-act="range|sr" aria-label="بازه زمانی">${ic('calendar')}<span>${rangeLabel(UI.sr)}</span>${ic('chevD')}</button><button class="chip fchip ${cOn?'on':''}" data-act="chFilter" aria-label="کانال فروش">${UI.sch.length===1?chB(UI.sch[0],20):ic('store')}<span>${chfLabel()}</span>${ic('chevD')}</button><div class="sfseg">${stSegH()}</div></div>`;};
 const srchH=()=>`<div class="srow2"><label class="search">${ic('search')}<input data-on="sq2" placeholder="شماره فروش، کالا، خریدار یا موبایل" value="${esc(UI.sq2)}" enterkeyhint="search">${UI.sq2?`<button data-act="sqClear" aria-label="پاک کردن">${ic('x')}</button>`:''}</label></div>`;
 TABS.sales=p=>wide()?`<div class="wpage"><div class="wcol">${wideHdr('فروش‌ها',`امروز ${fa(S.sales.filter(s=>s.status==='done'&&s.t>=sod(Date.now())).length)} فروش${unseen().length?' · '+fa(unseen().length)+' بررسی‌نشده':''}`,[],{noSearch:true})}<div class="wtool">${srchH()}${sfH()}</div><div class="scroll" id="sll"><div class="wwrap">${insightH()}${salesListH()}</div></div></div></div>`
   :`${rootHdr('فروش‌ها',[])}${srchH()}${sfH()}<div class="scroll" id="sll">${insightH()}${salesListH()}</div>`;
@@ -315,7 +317,7 @@ const thTxt=(p,v)=>{const o=p.low;const t=lowTh(p,v);return `${o?'':'پیش‌ف
 function vDetRows(p,v){return p.attrs.map((a,i)=>{const val=v.opts[i];const d=vDet(p,i,val);if(!d)return '';const parts=[];if(d.hex)parts.push(`${swH(d.hex,'sm')}<span class="ltr">${esc(d.hex.toUpperCase())}</span>`);(d.rows||[]).filter(r=>r[0]&&r[1]).forEach(r=>parts.push(`${esc(r[0])} ${esc(r[1])}`));
   if(!parts.length)return '';return li({title:`جزئیات ${esc(a.name)} ${esc(val)}`,sub:`<span class="vdv">${parts.join('<i class="ddot"></i>')}</span>`,act:`valDet|${p.id}|${i}|${encodeURIComponent(val)}`});}).join('');}
 function vInfoH(p,v){const det=vDetRows(p,v);return `<div class="glist">
-  ${li({title:'قیمت پایه',sub:p.variants.length>1?'برای همین تنوع':'',val:`<span class="num">${toman(vBase(p,v))}</span>`,act:`editVPrice|${p.id}|${v.id}`})}
+  ${li({title:'قیمت پایه',sub:[p.variants.length>1?'برای همین تنوع':'',curNote(p)].filter(Boolean).join(' · '),val:`<span class="num">${toman(vBase(p,v))}</span>`,act:`editVPrice|${p.id}|${v.id}`})}
   ${discRowH(p,v)}
   ${li({title:'موجودی انبار',val:`<span class="num" ${v.stock<=0?'style="color:var(--red)"':isLow(p,v)?'style="color:var(--orange)"':''}>${v.stock<=0?'تمام شد':fa(v.stock)+' عدد'}</span>`,act:`stock|${p.id}`})}
   ${li({title:'کد کالا (SKU)',val:`<span class="ltr">${esc(v.sku)}</span>`,act:'variants|'+p.id})}
@@ -486,7 +488,7 @@ function npStepBody(d){
       <div class="pad"><div class="row skurow"><span class="grow">کد کالا (SKU)</span><div style="width:170px">${seg(['خودکار','دستی'],d.skuMode==='manual'?1:0,'npSku')}</div></div><div class="glist">${combos.map(o=>{const k=o.join('|');return `<div class="li"><div class="grow"><div class="t1">${esc(o.join(' · '))}</div>${d.skuMode==='manual'?`<input class="inl ltr skuin" placeholder="کد کالا" value="${esc(d.skus[k]||'')}" data-on="npSkuIn|${encodeURIComponent(k)}">`:`<div class="t2 ltr" style="text-align:right">${skuFor('NEW',o)}</div>`}${d.editId?`<input class="inl ltr skuin bcin" inputmode="numeric" placeholder="بارکد" value="${esc(d.bcs&&d.bcs[k]||'')}" data-on="npBcIn|${encodeURIComponent(k)}">`:''}</div>${numStep(d.stocks[k]||0,'npStockIn|'+encodeURIComponent(k))}</div>`;}).join('')}</div></div>`
     :`<div class="sec"><div class="h2">موجودی</div></div><div class="pad"><div class="glist"><div class="li"><div class="grow"><div class="t1">تعداد در انبار</div><div class="t2">بدون تنوع</div></div>${numStep(d.single,'npSingleIn')}</div></div></div>`}`;}
   const combos=npCombos();const keys=combos.length?combos.map(o=>o.join('|')):[''];const pv=k=>d.perV?(d.prices[k]||d.price):d.price;
-  return `<div class="pad"><div class="lbl">قیمت پایه</div><div class="pricein"><input class="num" inputmode="numeric" data-on="npPrice2" placeholder="۰" value="${d.price?money(d.price):''}"><span>تومان</span></div>${d.err?`<div class="err-text">${ic('alert')}${d.err}</div>`:''}
+  return `<div class="pad">${npPriceH(d)}${d.err?`<div class="err-text">${ic('alert')}${d.err}</div>`:''}
     ${combos.length>1?`<div class="glist mt12"><div class="li"><div class="grow"><div class="t1">قیمت جدا برای هر تنوع</div><div class="t2">مثلاً سایزهای بزرگ‌تر گران‌ترند</div></div>${tg(d.perV,'npPerV')}</div>${d.perV?combos.map(o=>{const k=o.join('|');return `<div class="li"><div class="grow t1">${esc(o.join(' · '))}</div><span class="inlwrap"><input class="inl num" inputmode="numeric" data-on="npVPrice|${encodeURIComponent(k)}" placeholder="${d.price?money(d.price):'۰'}" value="${d.prices[k]?money(d.prices[k]):''}"><span class="muted small">تومان</span></span></div>`;}).join(''):''}</div>`:''}
     <p class="muted small lh mt8">قیمتی که حضوری می‌فروشید. قیمت هر کانال از روی استراتژی همان کانال حساب می‌شود.</p>
     <div class="lbl">کجا بفروشید؟</div></div><div class="pad"><div class="glist">${Object.keys(OCH).map(cid=>{const conn=S.channels[cid]&&S.channels[cid].connected;const st=strat(S.channels[cid]?S.channels[cid].strategy:'s_base');
@@ -586,6 +588,7 @@ SettingsScreen=function SettingsScreen(){const st=S.settings;const lowTxt=st.low
   <div class="glabel">اعلان و هشدار</div><div class="glist">
     <div class="li"><div class="grow"><div class="t1">اعلان‌ها</div><div class="t2">خطای ارسال، موجودی کم، تمدید اشتراک</div></div>${tg(st.notif,'stNotif')}</div>
     ${li({title:'هشدار موجودی کم',sub:'برای همه محصولات؛ هر محصول می‌تواند جدا باشد',val:lowTxt,act:'lowSheet'})}</div>
+  <div class="glabel">قیمت</div><div class="glist">${li({title:'نرخ ارز و طلا',sub:'برای قیمت‌هایی که با دلار یا طلا ثبت شده‌اند',val:`دلار ${short(R_().usd)}`,act:'rates'})}</div>
   <div class="glabel">همگام‌سازی</div><div class="glist">
     <div class="li"><div class="grow"><div class="t1">ارسال خودکار موجودی</div><div class="t2">بعد از هر فروش یا ورود کالا، موجودی کانال‌ها به‌روز شود</div></div>${tg(st.autoStock,'autoStock')}</div></div>
   <div class="glabel">حالت‌های نمایشی</div><div class="glist">

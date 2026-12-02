@@ -40,7 +40,7 @@ sbarH=function(k,pend,todayN,exp){const col=!!S.settings.sideCol;const dev=$('#d
   const it=(key,l,i,cnt,dot,cls='')=>`<button class="sitem ${cls} ${k===key?'on':''}" data-act="nav|${key}" aria-current="${k===key}" ${col?`title="${l}" aria-label="${l}"`:''}>${ic(i)}<span class="grow sl">${l}</span>${dot||(col&&cnt)?'<i class="sdot"></i>':''}${cnt&&!col?`<span class="scnt num">${fa(cnt)}</span>`:''}</button>`;
   const tog=`<button class="gbtn sm sbtog" data-act="sideTog" aria-label="${col?'باز کردن منو':'جمع کردن منو'}" title="${col?'باز کردن منو':'جمع کردن منو'}">${ic('sidebar')}</button>`;
   return `<div class="sbar ${col?'col':''}"><div class="sbtop"><button class="sbrand" data-act="storeSw" ${col?`title="${esc(S.user.shop)}"`:''}>${LOGO.replace('logo-big','slogo')}<span class="grow sl"><b>${esc(S.user.shop)}</b><span>تغییر فروشگاه</span></span>${col?'':ic('chevD')}</button>${col?'':tog}</div>${col?tog:''}
-  ${it('home','داشبورد','dash')}${it('products','محصولات','box')}${it('sales','فروش‌ها','doc',todayN,false,todayN?'pend':'')}${it('channels','کانال‌ها','link',0,exp)}${pend?it('send','ارسال تغییرات','up',pend,false,'pend'):''}
+  ${it('home','داشبورد','dash')}${it('products','محصولات','box')}${it('sales','فروش‌ها','doc',todayN,false,todayN?'pend':'')}${it('channels','کانال‌ها','link',0,exp)}
   <span class="grow"></span>${it('settings','تنظیمات','settings')}
   <button class="suser ${acc?'on':''}" data-act="nav|profile" aria-current="${acc}" ${col?`title="${esc(S.user.name)}"`:''}><span class="avatar sm">${meInitial()}</span><span class="grow sl"><b>${esc(S.user.name)}</b><span>${esc(S.user.shop)}</span></span>${col?'':ic('chevL')}</button></div>`;};
 A.sideTog=()=>{S.settings.sideCol=!S.settings.sideCol;save();haptic();sideRender(true);};
@@ -184,7 +184,7 @@ window.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.typ
 window.addEventListener('drop',e=>{if(!(e.target.closest&&e.target.closest('[data-drop]')))e.preventDefault();});
 
 /* ---------- money fields: thousand separators while typing, caret kept in place ---------- */
-const MONEY_SEL='input.money,input[data-on^="numfmt"],input[data-on^="npPrice"],input[data-on^="npVPrice"],input[data-on^="cartAmt"]';
+const MONEY_SEL='input.money,input[data-on^="rateIn"],input[data-on^="numfmt"],input[data-on^="npPrice"],input[data-on^="npVPrice"],input[data-on^="cartAmt"]';
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.matches||!t.matches(MONEY_SEL))return;const v=t.value;const pos=t.selectionStart==null?v.length:t.selectionStart;
   const before=(v.slice(0,pos).match(/[0-9۰-۹٠-٩]/g)||[]).length;const n=parseNum(v);const nv=n?money(n):'';if(nv===v)return;t.value=nv;
   let i=0,k=0;while(i<nv.length&&k<before){if(/[0-9۰-۹]/.test(nv[i]))k++;i++;}try{t.setSelectionRange(i,i);}catch(_){}},true);
@@ -313,10 +313,12 @@ donutSvg=function(list,size=148,stroke=20,sel=null,key='home'){const r=(size-str
   const s=`<circle class="seg ${sel?(on?'on':'dim'):''}" data-act="pieSel|${key}|${x.c}" r="${r}" cx="${size/2}" cy="${size/2}" fill="none" stroke="${PIEC[x.c]||'#a8a8a8'}" stroke-width="${on?stroke+6:stroke}" stroke-dasharray="${len.toFixed(1)} ${(C-len).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"><title>${(SCH[x.c]||SCH.other).name}</title></circle>`;off+=x.p*C;return s;}).join('');
   return `<svg class="donut" viewBox="-4 -4 ${size+8} ${size+8}" width="${size}" height="${size}"><circle r="${r}" cx="${size/2}" cy="${size/2}" fill="none" stroke="var(--fill)" stroke-width="${stroke}"/>${segs}</svg>`;};
 pieH=function(from,{compact=false,key='home'}={}){const {tot,list}=chShares(from);if(!list.length)return `<div class="wnote">${ic('chart')}در این بازه فروشی نبود.</div>`;const top=list.slice(0,compact?4:6);
-  let sel=UI.pieSel[key];const s=sel&&list.find(x=>x.c===sel);if(!s)sel=null;
-  return `<div class="pie ${compact?'compact':''} ${sel?'has':''}" data-pie="${key}" data-from="${from}" data-compact="${compact?1:''}"><div class="ptop"><div class="pwrap">${donutSvg(list,compact?132:148,compact?18:20,sel,key)}<div class="pc">${s?`<b class="num">${fa(Math.round(s.p*100))}٪</b><span>${(SCH[s.c]||SCH.other).name}</span>`:`<b class="num">${short(tot)}</b><span>تومان</span>`}</div></div>
+  let sel=UI.pieSel[key];const s=sel&&list.find(x=>x.c===sel);if(!s)sel=null;const [an,au]=amtParts(s?s.v:tot);
+  const mid=s?`<div class="pc sel"><b class="num">${an}</b><small>${au}</small><i></i><span class="num">${fa(s.n)} فروش</span><span>میانگین ${amtParts(Math.round(s.v/s.n)).join(' ').replace(' تومان','')}</span></div>`:`<div class="pc"><b class="num">${short(tot)}</b><span>تومان</span></div>`;
+  return `<div class="pie ${compact?'compact':''} ${sel?'has':''}" data-pie="${key}" data-from="${from}" data-compact="${compact?1:''}"><div class="ptop"><div class="pwrap">${donutSvg(list,compact?152:172,compact?9:10,sel,key)}${mid}</div>
     <div class="plg">${top.map(x=>`<button class="pl ${sel===x.c?'on':sel?'dim':''}" data-act="pieSel|${key}|${x.c}" aria-pressed="${sel===x.c}"><i style="background:${PIEC[x.c]||'#a8a8a8'}"></i><span class="grow">${(SCH[x.c]||SCH.other).name}</span><b class="num">${fa(Math.round(x.p*100))}٪</b></button>`).join('')}</div></div>
-    ${s?pieDetH(s,from,key):`<p class="phint">${ic('hand')}روی هر کانال بزنید تا جزئیاتش را ببینید</p>`}</div>`;};
+    <p class="phint">${ic('hand')}${sel?'برای دیدن کل فروش، دوباره بزنید':'روی هر کانال بزنید تا فروشش را ببینید'}</p></div>`;};
+const amtParts=v=>{const [d,u]=v>=1e9?[1e9,'میلیارد تومان']:v>=1e6?[1e6,'میلیون تومان']:v>=1e3?[1e3,'هزار تومان']:[1,'تومان'];const n=v/d;return [fa(n>=100||d===1?Math.round(n):Math.round(n*10)/10).replace('.','٫'),u];};
 const amtH=v=>{const [d,u]=v>=1e9?[1e9,'میلیارد تومان']:v>=1e6?[1e6,'میلیون تومان']:v>=1e3?[1e3,'هزار تومان']:[1,'تومان'];const n=v/d;return `<b class="num">${fa(n>=100||d===1?Math.round(n):Math.round(n*10)/10).replace('.','٫')}</b><small>${u}</small>`;};
 function pieDetH(s,from,key){const c=s.c;const nm=(SCH[c]||SCH.other).name;const l=S.sales.filter(x=>x.t>=from&&x.status==='done'&&x.channel===c);const qty={};l.forEach(x=>x.items.forEach(i=>{qty[i.pid]=(qty[i.pid]||0)+i.qty;}));const top=Object.entries(qty).sort((a,b)=>b[1]-a[1]).slice(0,2);
   return `<div class="pdet"><div class="pdh">${chB(c,28)}<b class="grow">${nm}</b><span class="muted small">${fa(Math.round(s.p*100))}٪ از کل فروش</span><button class="gbtn sm" data-act="pieSel|${key}|${c}" aria-label="بستن">${ic('x')}</button></div>
@@ -403,3 +405,113 @@ A.pChannels=pid=>{const p=P_(pid);if(!p)return;const sh=sheet('کانال‌ها
   <div class="li">${chB('store',34)}<div class="grow"><div class="t1">فروش دستی</div><div class="t2">حضوری، اینستاگرام، تلگرام و واتس‌اپ؛ همیشه با قیمت پایه</div></div></div></div>`,{left:'بستن'});
   A.pChTog=(id,c)=>{const q=P_(id);q.ch[c]=q.ch[c]||{on:false,price:null};q.ch[c].on=!q.ch[c].on;save();haptic();sh.render();refresh();};
   A.pChConn=c=>{sh.close();setTimeout(()=>A.connect&&A.connect(c),280);};};
+
+/* ===== v4d (Dec 2, late) ===== */
+/* home chart: a period control (۷ / ۳۰ / ۹۰ روز) beside the chart type */
+UI.hr=UI.hr||7;
+const hrSegH=()=>`<div class="rseg" role="group" aria-label="بازه نمودار">${[7,30,90].map(n=>`<button class="${UI.hr===n?'on':''}" data-act="hr|${n}" aria-pressed="${UI.hr===n}">${fa(n)} روز</button>`).join('')}</div>`;
+const hTogH=()=>vtogH(UI.ht,'ht').replace(/(<button[^>]*ht\|bar[^>]*>[\s\S]*?<\/button>)(<button[^>]*ht\|line[^>]*>[\s\S]*?<\/button>)/,'$2$1');
+A.hr=n=>{UI.hr=+n;haptic();refresh();};
+function homeChart(){const n=UI.hr||7,now=Date.now(),t0=sod(now);const cur=sumRange(t0-(n-1)*DAY,now+1),prev=sumRange(t0-(2*n-1)*DAY,t0-(n-1)*DAY);
+  const sub=`${toman(cur.rev)} · ${delta(cur.rev,prev.rev,n===7?'نسبت به هفته قبل':`نسبت به ${fa(n)} روز قبل`)}`;const title=`فروش ${fa(n)} روز اخیر`;
+  if(n>30){/* ۹۰ روز: one point per week, so the line reads as a trend */const w=13,d=series(w*7,'rev');const vals=Array.from({length:w},(_,j)=>d.slice(j*7,j*7+7).reduce((a,v)=>a+v,0));
+    const labels=vals.map((_,j)=>j===w-1?'این هفته':(w-1-j)%3===0?jLabel(t0-(w-1-j)*7*DAY):'');return {n,vals,labels,step:7,title,sub};}
+  const step=n<=7?1:6;const labels=[];for(let i=n-1;i>=0;i--){const t=now-i*DAY;labels.push(n<=7?(i===0?'امروز':dayName(t)):(i%step===0?(i===0?'امروز':jLabel(t)):''));}
+  return {n,vals:series(n,'rev'),labels,step:1,title,sub};}
+/* the chart grows to the height its row gives it, so no empty space sits under it */
+function fillChart(root){const card=(root||document).querySelector('#dev .hg3 > .wcard.g2');if(!card)return;const ch=card.querySelector('.chart');if(!ch)return;
+  const cs=getComputedStyle(card);const inner=card.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);const kids=[...card.children];
+  const used=kids.filter(c=>c!==ch).reduce((a,c)=>a+c.offsetHeight,0)+(kids.length-1)*(parseFloat(cs.rowGap)||0);const H=Math.max(160,Math.floor(inner-used));
+  if(Math.abs(H-(+ch.dataset.h||0))<3)return;ch.dataset.h=H;ch.dataset.w=0;fitCharts(card);}
+{const _a=TABS.home.after;TABS.home.after=(el,...r)=>{if(_a)_a(el,...r);requestAnimationFrame(()=>fillChart(el));};}
+window.addEventListener('resize',()=>requestAnimationFrame(()=>fillChart()));
+
+/* «ارسال تغییرات»: a thin bar fixed at the top of every page; it opens the list of changes in a modal */
+function sendBarSync(){const dev=$('#dev');if(!dev)return;const top=UI.stack&&UI.stack.length?UI.stack[UI.stack.length-1].fn.name:'';
+  const n=S&&S.onboarded&&!(UI.ob&&UI.ob.cur)?pendingAll().length:0;const show=n>0&&top!=='SendProgress'&&top!=='SendScreen';let el=$('#sendbar');
+  dev.classList.toggle('sb-on',show);if(!show){if(el)el.remove();return;}
+  if(!el){el=document.createElement('button');el.id='sendbar';el.dataset.act='sendM';dev.appendChild(el);}
+  const h=`<span class="sbi">${ic('up')}</span><span class="grow"><b class="num">${fa(n)} محصول</b> آماده ارسال به کانال‌ها</span><span class="sbg">ارسال تغییرات${ic('chevL')}</span>`;if(el.innerHTML!==h)el.innerHTML=h;el.setAttribute('aria-label',`${fa(n)} محصول آماده ارسال. باز کردن ارسال تغییرات`);}
+{const _s=save;save=function(){_s();try{sendBarSync();}catch(e){}};}
+setInterval(()=>{try{sendBarSync();}catch(e){}},900);
+function sendInnerH(){const pend=pendingAll();const chs=[...new Set(pend.flatMap(x=>x.ch.map(c=>c.cid)))];const exp=chs.filter(c=>S.channels[c].status==='expired');const ok=chs.filter(c=>!exp.includes(c));
+  return {ok,html:`<div class="sendhead"><div class="grow"><b>${fa(pend.length)} محصول آماده ارسال</b><span>به ${fa(ok.length)} کانال فرستاده می‌شود${exp.length?` · ${exp.map(c=>OCH[c].name).join('، ')} فعلاً نه`:''}</span></div><div class="chbs">${chs.map(c=>chB(c,30)).join('')}</div></div>
+    ${exp.map(c=>`<button class="expcard" data-act="reconnect|${c}">${chB(c,34)}<span class="grow"><b>اتصال ${OCH[c].name} قطع شده</b><span>تا دوباره وصل نشوید، تغییرها به این کانال نمی‌رسد.</span></span><span class="btn sm danger">وصل شوید</span></button>`).join('')}
+    <div class="sendlist">${pend.map(({p,ch})=>{const by={};ch.forEach(c=>(by[c.cid]=by[c.cid]||[]).push(c));return `<div class="scard2"><div class="sch">${thumbH(p,44)}<div class="grow"><b>${esc(p.name)}</b><span>${fa(ch.length)} تغییر</span></div><button class="link" data-act="sendProd|${p.id}">دیدن${ic('chevL')}</button></div><div class="scl">${Object.entries(by).map(([cid,cs])=>`<div class="scr ${S.channels[cid].status==='expired'?'bad':''}">${chB(cid,26)}<span class="grow">${cs.map(c=>changeText(c).replace(OCH[cid].name+': ','').replace(' '+OCH[cid].name,'').replace('در '+OCH[cid].name,'')).join('، ')}</span>${S.channels[cid].status==='expired'?'<span class="xs red">منتظر اتصال</span>':''}</div>`).join('')}</div></div>`;}).join('')}</div>`};}
+const sendMBody=()=>{const {ok,html}=sendInnerH();if(!pendingAll().length)return `<div class="pad">${emptyV('checkc','همه کانال‌ها به‌روزند','تغییری برای ارسال نیست.','بستن','sendClose')}</div>`;
+  return `<div class="smb">${html}</div><div class="smf"><button class="btn primary" data-act="sendGo" ${ok.length?'':'disabled'}>${ic('send')}${ok.length?`ارسال به ${fa(ok.length)} کانال`:'اول کانال را وصل کنید'}</button></div>`;};
+A.sendM=()=>{if(!pendingAll().length)return;const sh=sheet('ارسال تغییرات',sendMBody,{left:'بستن'});sh.el.classList.add('sendm');UI._sendSh=sh;};
+A.send=()=>A.sendM();
+A.sendClose=()=>{const sh=UI._sendSh;UI._sendSh=null;if(sh)sh.close();setTimeout(()=>{refresh();sendBarSync();},260);};
+A.sendProd=pid=>{const sh=UI._sendSh;UI._sendSh=null;if(sh)sh.close();setTimeout(()=>A.product(pid),280);};
+A.sendGo=()=>{const sh=UI._sendSh;if(!sh)return;const pend=pendingAll();const chs=[...new Set(pend.flatMap(x=>x.ch.map(c=>c.cid)))];const box=sh.el.querySelector('.sb')||sh.el;
+  box.innerHTML=`<div class="smp"><div class="pad" style="text-align:center;padding-top:8px"><div class="sendorb" id="orb">${ic('send')}</div><h2 class="big" id="sph" style="margin-top:18px">در حال ارسال…</h2><p class="muted" id="spp" style="margin:6px 0 20px">چند ثانیه صبر کنید</p><div class="progress"><i id="spbar" style="width:4%"></i></div></div>
+    <div class="list">${chs.map(c=>`<div class="li" id="sp-${c}">${chB(c,34)}<div class="grow"><div class="t1">${OCH[c].name}</div><div class="t2">در صف</div></div><span class="sst"><i class="spin dark"></i></span></div>`).join('')}</div><div class="smf" id="spbtm" style="opacity:0;pointer-events:none"></div></div>`;
+  const b=$('#spbtm',box);new MutationObserver(()=>b.querySelectorAll('[data-act="back"]').forEach(x=>x.dataset.act='sendClose')).observe(b,{childList:true});
+  SendProgress.after(box,{chs,pend:pend.map(x=>({pid:x.p.id,ch:x.ch}))});};
+
+/* ===== v4e ===== */
+/* donut: a thin ring with rounded ends and gaps; hovering a part lifts it to show it can be tapped */
+donutSvg=function(list,size=168,stroke=10,sel=null,key='home'){const m=8,r=(size-stroke)/2-m,c=size/2,C=2*Math.PI*r,multi=list.length>1,G=multi?7:0,cap=multi?stroke:0;let off=0;
+  const segs=list.map(x=>{const a=x.p*C;const dash=Math.max(.01,a-G-cap);const start=off+(G+cap)/2;off+=a;const on=sel===x.c;
+    return `<circle class="seg ${sel?(on?'on':'dim'):''}" data-act="pieSel|${key}|${x.c}" r="${r}" cx="${c}" cy="${c}" fill="none" stroke="${PIEC[x.c]||'#a8a8a8'}" stroke-linecap="${multi?'round':'butt'}" stroke-dasharray="${dash.toFixed(2)} ${(C-dash).toFixed(2)}" stroke-dashoffset="${(-start).toFixed(2)}" transform="rotate(-90 ${c} ${c})"><title>${(SCH[x.c]||SCH.other).name} · ${fa(Math.round(x.p*100))}٪</title></circle>`;}).join('');
+  return `<svg class="donut" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" style="--sw:${stroke}px">${segs}</svg>`;};
+{const _p=pieH;pieH=function(from,o={}){const h=_p(from,o);const key=o.key||'home';const sel=UI.pieSel[key];if(!sel)return h.replace('<div class="pc"><b class="num">',`<div class="pc"><span class="pcl">کل فروش</span><b class="num">`);
+  return h.replace('<div class="pc sel">',`<div class="pc sel">${chB(sel,o.compact?22:26)}`);};}
+
+/* demo data: six months of sales, so the ۹۰-روز chart and its comparison have data */
+function backfill(){if(!S||S.bf180||!S.products.length)return;const now=Date.now();const min=S.sales.reduce((m,s)=>Math.min(m,s.t),now);const from=sod(now-182*DAY);if(min<=from+DAY){S.bf180=1;return;}
+  const withImg=S.products.filter(p=>p.variants.length);const pick=()=>{let x=Math.random()*100;for(const [c,w] of DEMO_CH){if((x-=w)<0)return c;}return 'store';};const added=[];
+  for(let t=from+9*36e5;t<min;t+=36e5){const hr=new Date(t).getHours();if(hr<9||hr>=22)continue;const age=(min-t)/(min-from);const busy=(hr>=17&&hr<21?0.6:0.38)*(1-age*0.45);if(Math.random()>=busy)continue;
+    const st=t+Math.floor(Math.random()*36e5);if(st>=min)continue;const ch=pick();const ni=Math.random()<0.28?2:1;const items=[];
+    for(let j=0;j<ni;j++){const p=withImg[Math.floor(Math.random()*withImg.length)];const v=p.variants[Math.floor(Math.random()*p.variants.length)];items.push({pid:p.id,vid:v.id,qty:Math.random()<0.2?2:1,price:p.price});}
+    added.push({id:uid(),t:st,channel:ch,items,discount:Math.random()<0.12?50000:0,extra:0,buyer:'',status:Math.random()<0.04?'cancelled':'done',demo:true,seen:true});}
+  if(added.length){S.sales=S.sales.concat(added).sort((a,b)=>b.t-a.t);const asc=[...S.sales].sort((a,b)=>a.t-b.t);asc.forEach((s,i)=>s.no=1001+i);S.seq=1000+asc.length;}
+  S.bf180=1;try{v4migrate();}catch(e){}save();}
+{const _t=topUpSales;topUpSales=function(){const n=_t();try{backfill();}catch(e){}return n;};}
+
+/* sign-in on tablet and desktop: a brand panel beside (desktop) or above (tablet) the form */
+const obBrandH=()=>`<div class="obbw"><div class="obblogo">${LOGO.replace('logo-big','obblg')}<b>الان</b></div>
+  <h2>قیمت و موجودی همه کانال‌ها، یک‌جا</h2><p>یک بار عوض کنید؛ الان به سایت، مارکت‌پلیس‌ها و شبکه‌های اجتماعی‌تان می‌رساند.</p>
+  <div class="obprev"><div class="obk"><span>فروش امروز</span><b class="num">۱۲٫۴<small>میلیون تومان</small></b><i>↑ ۱۸٪ نسبت به دیروز</i></div>
+    <div class="obsy"><div class="obchs">${['web','dk','snapp','insta','telegram','store'].map(c=>chB(c,32)).join('')}</div><span>${ic('checkc')}همه کانال‌ها به‌روزند</span></div></div>
+  <ul class="obbl"><li>${ic('refresh')}<span>قیمت و موجودی خودکار همگام می‌شود</span></li><li>${ic('chart')}<span>فروش حضوری و آنلاین در یک داشبورد</span></li><li>${ic('bell')}<span>پیش از تمام شدن موجودی خبردار می‌شوید</span></li></ul></div>`;
+function obBrandAdd(){const ob=$('#ob');if(ob&&!ob.querySelector('.obbrand')){const b=document.createElement('div');b.className='obbrand';b.setAttribute('aria-hidden','true');b.innerHTML=obBrandH();ob.insertBefore(b,ob.firstChild);}}
+/* ob.js loads after this file, so its functions are wrapped once every script has run */
+window.addEventListener('DOMContentLoaded',()=>{const _so=showOnboarding;showOnboarding=function(){_so();obBrandAdd();};obBrandAdd();
+obGo=function(fn,dir=1){const ob=$('#ob');const old=[...ob.children].filter(e=>e.classList.contains('screen')).pop();const el=document.createElement('div');el.className='screen';ob.appendChild(el);
+  UI.ob.cur={fn,el};el.innerHTML=fn();fn.after&&fn.after(el);const E='cubic-bezier(.32,.72,0,1)';
+  if(old&&dir){if(dir<0)old.style.zIndex=2;el.animate([{transform:`translateX(${dir>0?'-100%':'28%'})`},{transform:'none'}],{duration:420,easing:E});
+    old.animate([{transform:'none'},{transform:`translateX(${dir>0?'28%':'-100%'})`}],{duration:420,easing:E,fill:'forwards'}).finished.then(()=>old.remove());}
+  else if(old)old.remove();};
+});
+
+/* base price in تومان, ریال, دلار or طلا; the toman price follows today's rate */
+const CURS={toman:{l:'تومان',u:'تومان'},rial:{l:'ریال',u:'ریال'},usd:{l:'دلار',u:'دلار'},gold:{l:'طلا',u:'گرم طلا'}};const CURK=Object.keys(CURS);
+const R_=()=>S.rates||(S.rates={usd:112400,gold:9850000,t:Date.now()-18*60e3});
+const faDec=x=>fa(String(+(+x).toFixed(3))).replace('.','٫');
+const parseDec=s=>{const t=String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/g,'.').replace(/[^0-9.]/g,'');return parseFloat(t)||0;};
+const toToman=(v,c)=>c==='rial'?Math.round(v/10):c==='usd'?Math.round(v*R_().usd/1000)*1000:c==='gold'?Math.round(v*R_().gold/1000)*1000:Math.round(v);
+const fromToman=(v,c)=>c==='rial'?v*10:c==='usd'?Math.round(v/R_().usd*100)/100:c==='gold'?Math.round(v/R_().gold*1000)/1000:v;
+const rateTxt=c=>c==='usd'?`هر دلار ${money(R_().usd)} تومان`:c==='gold'?`هر گرم طلای ۱۸ عیار ${money(R_().gold)} تومان`:c==='rial'?'هر ۱۰ ریال، ۱ تومان':'';
+const curNote=p=>p.cur&&p.cur!=='toman'&&p.camt?`${p.cur==='rial'?money(p.camt):faDec(p.camt)} ${CURS[p.cur].u}`:'';
+function npPriceH(d){const c=d.cur||'toman';const amt=d.amt!=null?d.amt:fromToman(d.price||0,c);const dec=c==='usd'||c==='gold';
+  const inp=c==='toman'?`<input class="num" inputmode="numeric" data-on="npPrice2" placeholder="۰" value="${d.price?money(d.price):''}">`:`<input class="num" inputmode="${dec?'decimal':'numeric'}" data-on="npCurAmt" placeholder="۰" value="${amt?(dec?faDec(amt):money(amt)):''}">`;
+  return `<div class="lbl">قیمت پایه</div><div class="cursg">${seg(CURK.map(k=>CURS[k].l),CURK.indexOf(c),'npCurK')}</div><div class="pricein">${inp}<span>${CURS[c].u}</span></div>
+    ${c!=='toman'?`<div class="curconv"><span id="npconv">${d.price?`≈ <b class="num">${money(d.price)}</b> تومان با نرخ امروز`:'معادل تومانی اینجا نشان داده می‌شود'}</span><button class="link" data-act="rates">${rateTxt(c)}${c==='rial'?'':ic('chevL')}</button></div>`:''}`;}
+A.npCurK=i=>{const d=UI.np;const c=CURK[+i];if(c===(d.cur||'toman'))return;d.cur=c;d.amt=d.price?fromToman(d.price,c):null;haptic();npRender();};
+ON.npCurAmt=(v,t)=>{const d=UI.np;const c=d.cur||'toman';let n=c==='rial'?parseNum(v):parseDec(v);if(c==='rial'&&t&&t.value){const f=money(n);if(n&&t.value!==f)t.value=f;}d.amt=n;d.price=toToman(n,c);
+  const e=$('#npconv');if(e)e.innerHTML=d.price?`≈ <b class="num">${money(d.price)}</b> تومان با نرخ امروز`:'معادل تومانی اینجا نشان داده می‌شود';if(d.err&&d.price){d.err='';const x=$('#npb .err-text');x&&x.remove();}};
+{const _nc=npCreate;npCreate=function(){const d=UI.np;const n=S.products.length;const r=_nc();const p=d.editId?P_(d.editId):(S.products[n]||S.products.find(x=>x.name===(d.name||'').trim()));
+  if(p){if(d.cur&&d.cur!=='toman'&&d.amt){p.cur=d.cur;p.camt=d.amt;}else{delete p.cur;delete p.camt;}save();}return r;};}
+{const _pe=A.pEdit;A.pEdit=pid=>{const p=P_(pid);if(p&&p.cur){UI._peCur={cur:p.cur,amt:p.camt};}_pe(pid);if(UI.np&&p&&p.cur){UI.np.cur=p.cur;UI.np.amt=p.camt;}};}
+/* rates: one sheet, from Settings or from the price step */
+A.rates=()=>{const r={...R_()};const sh=sheet('نرخ ارز و طلا',()=>`<div class="pad"><p class="muted small lh m0">قیمت محصولاتی که با دلار یا طلا ثبت شده‌اند با این نرخ‌ها به تومان حساب می‌شود. با هر تغییر نرخ، قیمت کانال‌ها هم به‌روز می‌شود.</p>
+  <div class="glist mt12"><div class="li"><span class="tile">${ic('globe')}</span><div class="grow"><div class="t1">دلار آمریکا</div><div class="t2">هر ۱ دلار</div></div><span class="inlwrap"><input class="inl num" inputmode="numeric" data-on="rateIn|usd" value="${money(r.usd)}"><span class="muted small">تومان</span></span></div>
+  <div class="li"><span class="tile">${ic('crown')}</span><div class="grow"><div class="t1">طلای ۱۸ عیار</div><div class="t2">هر ۱ گرم</div></div><span class="inlwrap"><input class="inl num" inputmode="numeric" data-on="rateIn|gold" value="${money(r.gold)}"><span class="muted small">تومان</span></span></div>
+  <div class="li"><span class="tile">${ic('swap')}</span><div class="grow"><div class="t1">ریال</div><div class="t2">ثابت</div></div><span class="muted small">۱۰ ریال = ۱ تومان</span></div></div>
+  <p class="muted small m0 mt8">آخرین به‌روزرسانی: ${ago(R_().t)} · ${fa(S.products.filter(p=>p.cur==='usd'||p.cur==='gold').length)} محصول با این نرخ‌ها قیمت می‌خورند</p></div>`,{left:'انصراف',right:'ذخیره',onRight:()=>{
+    const ch=r.usd!==R_().usd||r.gold!==R_().gold;S.rates={...r,t:Date.now()};let k=0;
+    if(ch)S.products.forEach(p=>{if((p.cur==='usd'||p.cur==='gold')&&p.camt){const np=toToman(p.camt,p.cur);if(np!==p.price){const d=np-p.price;p.price=np;p.variants.forEach(v=>{if(v.price)v.price=Math.max(0,v.price+d);});k++;}}});
+    save();sh.close();setTimeout(()=>{if(UI.np&&UI.np.cur&&UI.np.amt)UI.np.price=toToman(UI.np.amt,UI.np.cur);refresh();toast('نرخ‌ها ذخیره شد',k?`قیمت ${fa(k)} محصول به‌روز شد`:'',k?'ok':'info');},260);}});
+  ON.rateIn=(v,c,t)=>{r[c]=parseNum(v);};};
