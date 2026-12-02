@@ -1618,3 +1618,12 @@ button.rlogo{cursor:pointer;border-radius:14px}
 .dgrid.one{grid-template-columns:minmax(0,1fr)!important;max-width:760px}
 .wcol .bottom.debtm{position:sticky;bottom:0}
 .wcol .bottom.debtm .btn{max-width:760px;margin:0 auto}
+/* dashboard (tablet and desktop): one 20px gap between every card, across and down */
+#dev:not([data-bp="m"]) .wwrap{gap:20px}
+#dev:not([data-bp="m"]) .wwrap .kgrid.k4{gap:20px;padding:0}
+/* channel share: tighter legend so the card (and the chart beside it) is shorter */
+.wcard.w340 .ptop{gap:12px}
+.wcard.w340 .plg{gap:0}
+.wcard.w340 .plg .pl{padding:3px 6px;font-size:13.5px}
+.wcard.w340 .phint{margin-top:8px}
+.pie.compact .plg{gap:0}.pie.compact .plg .pl{padding:3px 6px;font-size:13.5px}

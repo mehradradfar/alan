@@ -312,7 +312,7 @@ UI.pieSel=UI.pieSel||{};
 donutSvg=function(list,size=148,stroke=20,sel=null,key='home'){const r=(size-stroke)/2,C=2*Math.PI*r;let off=0;const segs=list.map(x=>{const len=Math.max(0,x.p*C-(list.length>1?2:0));const on=sel===x.c;
   const s=`<circle class="seg ${sel?(on?'on':'dim'):''}" data-act="pieSel|${key}|${x.c}" r="${r}" cx="${size/2}" cy="${size/2}" fill="none" stroke="${PIEC[x.c]||'#a8a8a8'}" stroke-width="${on?stroke+6:stroke}" stroke-dasharray="${len.toFixed(1)} ${(C-len).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"><title>${(SCH[x.c]||SCH.other).name}</title></circle>`;off+=x.p*C;return s;}).join('');
   return `<svg class="donut" viewBox="-4 -4 ${size+8} ${size+8}" width="${size}" height="${size}"><circle r="${r}" cx="${size/2}" cy="${size/2}" fill="none" stroke="var(--fill)" stroke-width="${stroke}"/>${segs}</svg>`;};
-pieH=function(from,{compact=false,key='home'}={}){const {tot,list:_l}=chShares(from);const list=pieGroup(_l);if(!list.length)return `<div class="wnote">${ic('chart')}در این بازه فروشی نبود.</div>`;const top=list.slice(0,compact?4:6);
+pieH=function(from,{compact=false,key='home'}={}){const {tot,list:_l}=chShares(from);const list=pieGroup(_l,6);if(!list.length)return `<div class="wnote">${ic('chart')}در این بازه فروشی نبود.</div>`;const top=list.slice(0,6);
   let sel=UI.pieSel[key];const s=sel&&list.find(x=>x.c===sel);if(!s)sel=null;const [an,au]=amtParts(s?s.v:tot);
   const mid=s?`<div class="pc sel"><b class="num">${an}</b><small>${au}</small><i></i><span class="num">${fa(s.n)} فروش</span><span>میانگین ${amtParts(Math.round(s.v/s.n)).join(' ').replace(' تومان','')}</span></div>`:`<div class="pc"><b class="num">${short(tot)}</b><span>تومان</span></div>`;
   return `<div class="pie ${compact?'compact':''} ${sel?'has':''}" data-pie="${key}" data-from="${from}" data-compact="${compact?1:''}"><div class="ptop"><div class="pwrap">${donutSvg(list,compact?184:192,compact?9:10,sel,key)}${mid}</div>
@@ -539,8 +539,10 @@ A.editVPrice=(pid,vid)=>{const p=P_(pid),v=V_(p,vid);const multi=p.variants.leng
 
 /* ===== v4g ===== */
 /* channel share: channels under 3٪ join «دیگر», and every part of the ring keeps a real length, so none shows as a dot */
-function pieGroup(list){if(!list||list.length<2)return list||[];const big=[],small=[];list.forEach(x=>(x.p<0.03&&x.c!=='other'?small:big).push({...x}));if(!small.length)return big;
-  let o=big.find(x=>x.c==='other');if(!o){o={c:'other',v:0,n:0,p:0};big.push(o);}small.forEach(x=>{o.v+=x.v;o.n+=x.n;o.p+=x.p;});return big.sort((a,b)=>b.p-a.p);}
+/* the ring shows exactly what the legend lists: at most `max` parts, the rest (and anything under 3٪) as «دیگر», last */
+function pieGroup(list,max=6){if(!list||list.length<2)return list||[];const own=list.filter(x=>x.c!=='other').map(x=>({...x})).sort((a,b)=>b.p-a.p);const ex=list.find(x=>x.c==='other');
+  const keep=[],rest=ex?[{...ex}]:[];own.forEach(x=>(x.p>=0.03&&keep.length<max-1?keep:rest).push(x));if(rest.length&&!ex&&own.length<=max&&rest.every(x=>x.p>=0.03)){return own;}
+  if(!rest.length)return keep;const o={c:'other',v:0,n:0,p:0};rest.forEach(x=>{o.v+=x.v;o.n+=x.n;o.p+=x.p;});return keep.concat([o]);}
 donutSvg=function(list,size=168,stroke=10,sel=null,key='home'){const m=8,r=(size-stroke)/2-m,c=size/2,C=2*Math.PI*r,multi=list.length>1,G=multi?7:0,cap=multi?stroke:0;
   const minA=multi?G+cap+12:0;let arcs=list.map(x=>x.p*C);const lo=arcs.map(a=>a<minA);const need=lo.reduce((t,f,i)=>t+(f?minA-arcs[i]:0),0);
   if(need>0){const rest=arcs.reduce((t,a,i)=>t+(lo[i]?0:a),0);arcs=arcs.map((a,i)=>lo[i]?minA:a*(rest-need)/rest);}
