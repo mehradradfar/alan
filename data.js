@@ -121,13 +121,13 @@ function seed(){
   S.genAt=now;
   S.notifs=[
     {id:uid(),t:now-18e5,type:'err',title:'ارسال به اسنپ‌شاپ انجام نشد',body:'اتصال منقضی شده. یک بار دوباره وصل شوید.',read:false,act:'channel|snapp'},
-    {id:uid(),t:now-36e5*3,type:'warn',title:'موجودی تی‌شرت سفید XL تمام شد',body:'برای فروش دوباره، موجودی را به‌روز کنید.',read:false,act:'product|p1'},
-    {id:uid(),t:now-36e5*20,type:'ok',title:'۳ فروش تازه از دیجی‌کالا',body:'موجودی خودکار کم شد.',read:true,act:'tab|reports'},
+    {id:uid(),t:now-36e5*3,type:'warn',title:'موجودی تی‌شرت سفید XL تمام شد',body:'برای سفارش دوباره، موجودی را به‌روز کنید.',read:false,act:'product|p1'},
+    {id:uid(),t:now-36e5*20,type:'ok',title:'۳ سفارش تازه از دیجی‌کالا',body:'موجودی خودکار کم شد.',read:true,act:'tab|reports'},
     {id:uid(),t:now-DAY*2,type:'info',title:'۶ روز از اشتراک باقی مانده',body:'برای قطع‌نشدن همگام‌سازی، تمدید کنید.',read:true,act:'plans'}
   ];
   S.versions=[
     {id:uid(),t:now-36e5*2,title:'قیمت هودی‌ها',items:[{pid:'p2',lines:['قیمت دیجی‌کالا']}],res:{web:'ok',dk:'ok'},prices:{}},
-    {id:uid(),t:now-DAY,title:'موجودی بعد از فروش حضوری',items:[{pid:'p1',lines:['موجودی']},{pid:'p3',lines:['موجودی']}],res:{web:'ok',dk:'ok',snapp:'fail'},prices:{}},
+    {id:uid(),t:now-DAY,title:'موجودی بعد از سفارش حضوری',items:[{pid:'p1',lines:['موجودی']},{pid:'p3',lines:['موجودی']}],res:{web:'ok',dk:'ok',snapp:'fail'},prices:{}},
     {id:uid(),t:now-DAY*4,title:'افزودن کیف دوشی چرم',items:[{pid:'p5',lines:['محصول جدید']}],res:{web:'ok',dk:'ok'},prices:{}}
   ];
   S.versions.forEach(v=>v.prices=Object.fromEntries(S.products.map(p=>[p.id,p.price])));

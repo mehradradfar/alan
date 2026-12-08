@@ -21,7 +21,7 @@ const obSteps=n=>`<div class="steps" style="margin-top:6px">${[1,2,3].map(i=>`<i
 
 OBS.Welcome=()=>`<div class="welcome"><div class="orbit"><div class="pop">${LOGO}</div>
   <span class="oc" style="top:4px;right:-6px;animation-delay:0s,.2s">${ic('globe')}وب‌سایت</span><span class="oc" style="top:62px;left:-26px;animation-delay:1.2s,.35s">${ic('bag')}دیجی‌کالا</span><span class="oc" style="bottom:-4px;right:6px;animation-delay:2.4s,.5s">${ic('store')}حضوری</span></div>
-  <h1>الان</h1><h2>موجودی و فروش همه کانال‌ها، یک‌جا</h2><p>قیمت و موجودی را یک بار عوض کنید؛<br>الان به همه کانال‌ها می‌رساند.</p></div>
+  <h1>الان</h1><h2>موجودی و سفارش همه کانال‌ها، یک‌جا</h2><p>قیمت و موجودی را یک بار عوض کنید؛<br>الان به همه کانال‌ها می‌رساند.</p></div>
   <div class="bottom" style="flex-direction:column"><button class="btn primary" data-act="obTo|Phone">${UI.ob.returning?'ورود':'شروع کنید'}</button><button class="btn gray" data-act="obDemo">دیدن نسخه نمونه</button></div>`;
 A.obDemo=()=>{S.onboarded=true;save();obClose();toast('این نسخه نمونه است','هر کاری می‌خواهید امتحان کنید','info');};
 
@@ -70,8 +70,8 @@ OBS.Channels=()=>{const o=UI.ob;o.man=o.man||{store:true};const n=Object.values(
   return `${obNav('Shop')}${obSteps(2)}<div class="scroll no-tab" style="padding-bottom:120px"><div class="obb" style="padding-top:18px"><h2 class="big">کجا می‌فروشید؟</h2><p class="muted" style="margin:0;line-height:1.9">هر جا که می‌فروشید را انتخاب کنید. بعداً هم می‌شود عوضش کرد.</p></div>
   <div class="obsec"><b>سایت و بازارها</b><span>وصل می‌شوند تا قیمت و موجودی خودکار برسد</span></div>
   <div class="list" style="padding:0 24px">${Object.keys(OCH).filter(c=>!EXTRA_CH[c]).map(c=>`<div class="li">${chB(c,40)}<div class="grow"><div class="t1">${OCH[c].name}</div><div class="t2">${OCH[c].desc}</div></div>${o.ch[c]?`<span class="st ok pop">${ic('checkc')}وصل شد</span>`:`<button class="btn sm gray" data-act="obConn|${c}">وصل کردن</button>`}</div>`).join('')}</div>
-  <div class="obsec"><b>حضوری و شبکه‌های اجتماعی</b><span>اتصال لازم ندارند؛ موقع ثبت فروش انتخابشان می‌کنید</span></div>
-  <div class="list" style="padding:0 24px">${MANUAL.filter(k=>k!=='other').map(k=>`<button class="li" data-act="obMan|${k}" aria-pressed="${!!o.man[k]}">${chB(k,40)}<div class="grow"><div class="t1">${SCH[k].name}</div><div class="t2">${{store:'فروش در مغازه',insta:'دایرکت و پیج',telegram:'کانال و پیام',whatsapp:'پیام و کاتالوگ'}[k]}</div></div><span class="ckb ${o.man[k]?'on':''}">${ic('check')}</span></button>`).join('')}</div></div>
+  <div class="obsec"><b>حضوری و شبکه‌های اجتماعی</b><span>اتصال لازم ندارند؛ موقع ثبت سفارش انتخابشان می‌کنید</span></div>
+  <div class="list" style="padding:0 24px">${MANUAL.filter(k=>k!=='other').map(k=>`<button class="li" data-act="obMan|${k}" aria-pressed="${!!o.man[k]}">${chB(k,40)}<div class="grow"><div class="t1">${SCH[k].name}</div><div class="t2">${{store:'سفارش در مغازه',insta:'دایرکت و پیج',telegram:'کانال و پیام',whatsapp:'پیام و کاتالوگ'}[k]}</div></div><span class="ckb ${o.man[k]?'on':''}">${ic('check')}</span></button>`).join('')}</div></div>
   <div class="bottom"><button class="btn ${n?'primary':'gray'}" data-act="obTo|Trial">${n?'ادامه':'بعداً انتخاب می‌کنم'}</button></div>`;};
 A.obMan=k=>{const o=UI.ob;o.man=o.man||{};o.man[k]=!o.man[k];haptic();const y=($('.scroll',o.cur.el)||{}).scrollTop||0;obRefresh();const sc=$('.scroll',o.cur.el);if(sc)sc.scrollTop=y;};
 A.obConn=c=>{const sh=sheet(`اتصال ${OCH[c].name}`,()=>`<div class="pad" style="text-align:center"><div class="empty-ic">${ic(OCH[c].icon)}</div><h3 style="margin:14px 0 6px">${OCH[c].name} را وصل کنید</h3><p class="muted" style="margin:0 0 20px;line-height:1.9">وارد پنل فروشندگی ${OCH[c].name} می‌شوید و دسترسی می‌دهید.<br>رمز شما را الان نمی‌بیند.</p><button class="btn primary" id="obcb" data-act="obcgo">${ic('link')}ورود به پنل ${OCH[c].name}</button></div>`,{left:'انصراف'});

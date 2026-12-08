@@ -119,7 +119,7 @@ function shell(){
     <nav class="tabbar" id="tabbar" aria-label="منوی اصلی">
       <button class="tb-fab" id="fab" aria-label="افزودن">${ic('plus')}</button>
       <div class="tb-main">
-        ${[['home','داشبورد'],['products','محصولات'],['sales','فروش‌ها'],['profile','پروفایل']].map(([k,l])=>`<button class="tb-item" data-tab="${k}">${tbIc(k)}<span>${l}</span></button>`).join('')}
+        ${[['home','داشبورد'],['products','محصولات'],['sales','سفارش‌ها'],['profile','پروفایل']].map(([k,l])=>`<button class="tb-item" data-tab="${k}">${tbIc(k)}<span>${l}</span></button>`).join('')}
       </div>
     </nav>
     <div class="offline" id="offline">${'اینترنت وصل نیست؛ تغییرها بعداً ارسال می‌شوند.'}</div>
@@ -198,7 +198,7 @@ function scrim(onClick){const s=document.createElement('div');s.className='scrim
 function toggleMenu(){if(UI.menu)closeMenu();else openMenu();}
 function openMenu(){
   const s=scrim(closeMenu);const m=document.createElement('div');m.className='menu';
-  const items=typeof NEW_ACTIONS!=='undefined'?NEW_ACTIONS:[['ثبت فروش','bag','sale'],['افزودن محصول','box','addProduct'],['به‌روزرسانی موجودی','down','stock'],['اسکن بارکد','scan','scan'],['دستیار هوشمند','spark','ai']];
+  const items=typeof NEW_ACTIONS!=='undefined'?NEW_ACTIONS:[['ثبت سفارش','bag','sale'],['افزودن محصول','box','addProduct'],['به‌روزرسانی موجودی','down','stock'],['اسکن بارکد','scan','scan'],['دستیار هوشمند','spark','ai']];
   m.innerHTML=items.map(([t,i,a],k)=>`<button data-act="menu|${a}" style="transition-delay:${40+k*35}ms"><span class="c">${ic(i)}</span>${t}</button>`).join('');
   $('#dev').appendChild(m);requestAnimationFrame(()=>m.classList.add('in'));$('#fab').classList.add('open');$('#tabbar').classList.add('over');UI.menu={s,m};
 }

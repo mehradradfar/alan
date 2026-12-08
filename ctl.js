@@ -1,7 +1,7 @@
 /* ===== PROTOTYPE CONTROLLER (side panel next to the phone) ===== */
 const CTL_SECS=[
   ['ورود',[['ob:Welcome','خوش‌آمد'],['ob:Phone','شماره موبایل'],['ob:Otp','کد تأیید'],['ob:Shop','اطلاعات فروشگاه'],['ob:Channels','اتصال کانال‌ها'],['ob:Trial','دوره رایگان']]],
-  ['داشبورد و فروش',[['tab:home','داشبورد'],['SaleScreen','ثبت فروش'],['CartScreen','سبد فروش'],['tab:sales','فروش‌ها'],['SaleDetail','جزئیات فروش'],['InvoiceScreen','فاکتور'],['tab:reports','گزارش']]],
+  ['داشبورد و سفارش',[['tab:home','داشبورد'],['SaleScreen','ثبت سفارش'],['CartScreen','سبد سفارش'],['tab:sales','سفارش‌ها'],['SaleDetail','جزئیات سفارش'],['InvoiceScreen','فاکتور'],['tab:reports','گزارش']]],
   ['محصولات',[['tab:products','محصولات'],['ProductScreen','جزئیات محصول'],['AddProduct','محصول جدید'],['StockScreen','به‌روزرسانی موجودی'],['ScanScreen','اسکن بارکد'],['LowScreen','موجودی کم'],['CatsScreen','دسته‌بندی‌ها']]],
   ['همگام‌سازی کانال‌ها',[['SendScreen','ارسال تغییرات'],['PullScreen','دریافت از کانال‌ها'],['HistoryScreen','تاریخچه تغییرات'],['ChannelsScreen','کانال‌ها'],['StratScreen','استراتژی‌های قیمت']]],
   ['پروفایل',[['tab:profile','پروفایل'],['PlansScreen','اشتراک'],['TeamScreen','تیم'],['SettingsScreen','تنظیمات'],['NotifScreen','اعلان‌ها'],['AIScreen','دستیار هوشمند']]],
@@ -17,7 +17,7 @@ const CTL_GO={
   SaleScreen:()=>ctlScr('home',()=>(A.saleManual||A.sale)()),InvoiceScreen:()=>ctlScr('sales',()=>push(InvoiceScreen,{id:S.sales[0].id})),
   CartScreen:()=>ctlScr('home',()=>push(CartScreen,{}),()=>{if(!S.cart.items.length){const f=firstInStock();if(f)cartAdd(f.p.id,f.v.id,1);}}),
   'tab:sales':()=>{UI.sf=0;UI.sq2='';ctlScr('sales');},SalesScreen:()=>{UI.sf=0;UI.sq2='';ctlScr('sales');},
-  SaleDetail:()=>ctlScr('sales',()=>push(SaleDetail,{id:S.sales[0].id}),()=>{if(!S.sales.length){toast('فروشی ثبت نشده','اول یک فروش ثبت کنید','err');return false;}}),
+  SaleDetail:()=>ctlScr('sales',()=>push(SaleDetail,{id:S.sales[0].id}),()=>{if(!S.sales.length){toast('سفارشی ثبت نشده','اول یک سفارش ثبت کنید','err');return false;}}),
   ProductScreen:()=>ctlScr('products',()=>push(ProductScreen,{pid:S.products[0].id}),()=>{if(!S.products.length){toast('محصولی ندارید','اول یک محصول اضافه کنید','err');return false;}}),
   AddProduct:()=>ctlScr('products',A.addProduct),StockScreen:()=>ctlScr('products',A.stock),ScanScreen:()=>ctlScr('products',A.scan),
   LowScreen:()=>ctlScr('home',A.lowStock),CatsScreen:()=>ctlScr('profile',A.cats),
