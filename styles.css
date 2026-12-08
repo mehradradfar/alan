@@ -1918,7 +1918,7 @@ button.rlogo{cursor:pointer;border-radius:14px}
 .rpcd{display:flex;flex-direction:column;align-items:center}.rpcd .phint{margin-top:10px;text-align:center}
 .rpcl{display:flex;flex-direction:column;min-width:0}
 .rp6.dk .rpcl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
-.rpcr{display:grid;grid-template-columns:10px auto minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;row-gap:7px;align-items:center;width:100%;padding:11px 10px;margin:0 -10px;border-radius:14px;text-align:right;transition:background .15s,opacity .15s;width:calc(100% + 20px)}
+.rpcr{display:grid;grid-template-columns:10px auto minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;row-gap:7px;align-items:center;width:100%;padding:11px 10px;margin:0;border-radius:14px;text-align:right;transition:background .15s,opacity .15s}
 .rpcr:hover{background:var(--soft)}.rstack .rpcr:hover{background:var(--soft2)}
 .rpcr.on{background:var(--soft)}.rstack .rpcr.on{background:var(--card)}
 .rpcr.dim{opacity:.45}
@@ -2107,6 +2107,7 @@ button.rlogo{cursor:pointer;border-radius:14px}
 .mci{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border-radius:12px;text-align:right;transition:background .12s}
 .mci:hover{background:var(--soft)}
 .mci.on{background:var(--t-blue-bg)}
+.mcn{display:flex;align-items:center;gap:6px;min-width:0}.mcn .ctag{margin:0}
 .mci b{font-size:15px;font-weight:500}.mci.on b{font-weight:650;color:var(--t-blue-fg)}
 .mci small{display:block;font-size:12px;color:var(--text2);margin-top:1px}
 .mci .chev{width:15px;height:15px;color:var(--text3)}.mci.on .chev{color:var(--t-blue-fg)}
@@ -2150,3 +2151,7 @@ button.rlogo{cursor:pointer;border-radius:14px}
 /* per-variant channel sheet: room between the strategy card and the variant cards */
 .vchsheet .stratrow{border-bottom:0;min-height:0}
 .vchsheet .vchl{padding-top:18px;gap:12px}
+
+/* profile «حساب شما کامل نیست» card: the alert icon sits in a proper square tile */
+.prof3 .incard .tile{flex:0 0 auto;width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.prof3 .incard .tile svg{width:22px;height:22px}
