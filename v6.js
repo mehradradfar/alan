@@ -200,3 +200,36 @@ const npSecH=(icon,title,sub,body,opt)=>`<section class="npsec"><div class="npsh
   const chans=npSecH('store','کانال‌های فروش','روشن یعنی این محصول در آن کانال فروخته می‌شود. برای تعیین قیمت جدا، سقف موجودی یا خاموش کردن یک تنوع، روی کانال بزنید.',npChListH(d).replace(/<p class="muted small lh mt8">[\s\S]*?<\/p>\s*<\/div>\s*$/,'</div>'));
   return `<div class="pad np3">${price}${cost}${chans}</div>`;};}
 {const _p2=ON.npPrice2;ON.npPrice2=(v,t)=>{_p2(v,t);const d=UI.np,n=$('#npcostn');if(n&&d){const m=d.price&&d.cost?Math.round((d.price-d.cost)/d.price*100):null;n.innerHTML=m!=null?`سود هر سفارش با قیمت پایه حدود <b class="num">${money(d.price-d.cost)}</b> تومان (${fa(m)}٪)`:'اگر ننویسید، سود خالص با حاشیه تخمینی حساب می‌شود.';}};}
+
+/* ===== Dec 9 PM: product page top section =====
+   One hero for the product: photo, variant picker and totals together. The page header keeps the name and category,
+   so the hero doesn't repeat them. On tablet and desktop a slim picker stays pinned once the hero scrolls away. */
+function pdStatsH(p,ph){const tot=p.variants.reduce((a,x)=>a+Math.max(0,x.stock),0);
+  const chs=Object.keys(OCH).filter(c=>S.channels[c]&&S.channels[c].connected&&p.variants.some(x=>vOn(p,x,c)));
+  const subl=p.attrs.length?p.attrs.map(a=>`${fa(a.values.length)} ${esc(a.name)}`).join(' · '):'بدون تنوع';
+  return `<div class="pdst ${ph?'ph':''}"><div><span class="k">موجودی کل</span><b class="v"><span class="num">${fa(tot)}</span><small>عدد</small></b></div><div><span class="k">تنوع</span><b class="v">${p.variants.length>1?`<span class="num">${fa(p.variants.length)}</span>${ph?'':`<small>${subl}</small>`}`:'ندارد'}</b></div><div><span class="k">کانال‌ها</span><b class="v pdchs">${chs.length?chs.map(c=>chB(c,22)).join(''):'—'}</b></div></div>`;}
+function pdPickH(p,v,cls=''){if(p.variants.length<2||!p.attrs.length)return '';
+  return `<div class="pdpick ${cls}"><div class="pdpick-h"><span class="t">انتخاب تنوع</span><b class="sel">${esc(v.opts.join(' · '))}</b></div>${vbarMenuH(p,v)}<div class="pdpick-n">${ic('swap')}<span>قیمت، موجودی، کدها و کانال‌های زیر همه برای همین تنوع است</span></div></div>`;}
+{const _ps=ProductScreen;ProductScreen=function ProductScreen(prm){const p=P_(prm.pid);if(!p)return _ps(prm);
+  if(!wide()){let h=_ps(prm);const v=V_(p,UI.vsel&&UI.vsel[p.id])||p.variants[0];const st=`<div class="pad">${pdStatsH(p,true)}</div>`;const menu=varMenuH(p,v);
+    if(menu){const old=`<div class="vtop">${menu}</div><div class="pad">${vHintH()}</div>`;if(h.includes(old))h=h.replace(old,st+pdPickH(p,v,'ph'));}
+    else h=h.replace('<div class="vsolo"></div>',st+'<div class="vsolo"></div>');
+    return h;}
+  const pid=p.id;UI.vsel=UI.vsel||{};const v=V_(p,UI.vsel[pid])||p.variants[0];UI.vsel[pid]=v.id;const chg=changesFor(p);const multi=p.variants.length>1;
+  const mv=(S.moves||[]).filter(m=>m.pid===pid).slice(0,3);const swc=UI._vsw?'vanim':'';UI._vsw=false;
+  const mvH=`${movesH(mv)}${(S.moves||[]).some(m=>m.pid===pid)?`<button class="link mt8" data-act="moves|${pid}">همه تغییرهای موجودی${ic('chevL')}</button>`:''}`;
+  const img=cls=>`<div class="pimg ${cls||''}">${p.img?`<img src="${p.img}" alt="">`:`<div class="noimg">${ic('image')}</div>`}</div>`;
+  const pick=pdPickH(p,v);
+  const mid=pick||`<div class="pdpick solo"><div class="pdpick-h"><span class="t">بدون تنوع</span></div><p class="muted small lh">قیمت، موجودی و کانال‌های زیر برای کل این محصول است.</p></div>`;
+  const stk=pick?`<div class="pdstk"><div class="pdstk-in">${img('xs')}<div class="pdstk-t"><span>تنوع انتخاب‌شده</span><b>${esc(v.opts.join(' · '))}</b></div>${vbarMenuH(p,v)}</div></div>`:'';
+  return `<div class="wpage"><div class="wcol"><div class="wnav"><button class="gbtn" data-act="back" aria-label="بازگشت">${ic('chevR')}</button><div class="wt"><span class="crumb">محصولات · ${esc(catPath(p.cat))}</span><h1>${esc(p.name)}</h1></div><span class="grow"></span>
+    ${chg.length?`<button class="btn sm primary" data-act="send|${pid}">${ic('up')}ارسال به کانال‌ها<span class="bcount num">${fa(chg.length)}</span></button>`:''}<button class="btn sm gray" data-act="pEdit|${pid}">${ic('pencil')}ویرایش محصول</button><button class="gbtn" data-act="pmore|${pid}" aria-label="کارهای بیشتر">${ic('dots')}</button></div>
+    <div class="scroll"><div class="wwrap pd3w">${stk}<div class="pd3">
+      <div class="wcard pdhero">${img()}${mid}${pdStatsH(p)}${p.desc?`<div class="pdh-desc"><p class="pdesc">${esc(p.desc)}</p></div>`:''}</div>
+      ${chg.length?`<div class="pinfo">${ic('alert')}<div class="grow"><b>${fa(chg.length)} تغییر آماده ارسال</b><span>${chg.slice(0,3).map(changeText).join('، ')}${chg.length>3?' و…':''}</span></div><button class="btn sm primary" data-act="send|${pid}">ارسال</button></div>`:''}
+      <div class="wcard pdvcard"><div class="wch2"><b>${multi?`تنوع ${esc(v.opts.join(' · '))}`:'قیمت و موجودی'}</b><button class="btn sm gray" data-act="stock|${pid}">${ic('inbox')}به‌روزرسانی موجودی</button></div><div class="vdep ${swc}">${pdTilesH(p,v)}${pdDefsH(p,v)}</div></div>
+      <div class="pd3row"><div class="wcard"><div class="wch2"><b>قیمت و موجودی در کانال‌ها</b><button class="link" data-act="pChannels|${pid}">${ic('link')}کانال‌های این محصول</button></div>${multi?`<span class="muted small">تنوع ${esc(v.opts.join('، '))}</span>`:''}<div class="glist flush vdep ${swc}">${pdpChRows(p,v)}</div></div>
+        <div class="wcard">${wch('تاریخچه موجودی','آخرین تغییرها')}${mvH}</div></div>
+    </div></div></div></div></div>`;};
+  ProductScreen.after=(el,prm)=>{_ps.after&&_ps.after(el,prm);if(!wide())return;const sc=$('.scroll',el),hero=$('.pdhero',el),stk=$('.pdstk',el);if(!sc||!hero||!stk)return;
+    const f=()=>stk.classList.toggle('on',hero.getBoundingClientRect().bottom<sc.getBoundingClientRect().top+12);sc.addEventListener('scroll',f,{passive:true});f();};}

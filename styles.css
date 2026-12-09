@@ -1981,16 +1981,16 @@ button.rlogo{cursor:pointer;border-radius:14px}
 .vdep{container-type:inline-size}
 .pdtiles2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 6px}
 @container (min-width:620px){.pdtiles2{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.pdt{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr;align-content:start;gap:6px 6px;padding:13px 14px 12px;border-radius:18px;background:var(--soft);text-align:right;min-height:118px;transition:background .15s}
-.pdt:hover{background:var(--soft2)}
-.pdt .k{font-size:13px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pdt .chev{width:15px;height:15px;color:var(--text3);align-self:center}
-.pdt .v{grid-column:1/-1;font-size:20px;font-weight:650;letter-spacing:-.2px;line-height:1.25;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pdt .s{grid-column:1/-1;align-self:end;font-size:12px;line-height:1.55;color:var(--text2)}
-.pdt .s em{font-style:normal;color:var(--text);font-weight:500}
-.pdt .s .ddot{margin:0 5px;vertical-align:middle}
-.pdt.red .v{color:var(--red)}.pdt.orange .v{color:var(--orange)}.pdt.disc .v{color:var(--green)}
-.pdt.add .v{color:var(--accent);font-size:17px}
+button.pdt{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr;align-content:start;gap:6px 6px;padding:13px 14px 12px;border-radius:18px;background:var(--soft);text-align:right;min-height:118px;transition:background .15s}
+button.pdt:hover{background:var(--soft2)}
+button.pdt .k{font-size:13px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.pdt .chev{width:15px;height:15px;color:var(--text3);align-self:center}
+button.pdt .v{grid-column:1/-1;font-size:20px;font-weight:650;letter-spacing:-.2px;line-height:1.25;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.pdt .s{grid-column:1/-1;align-self:end;font-size:12px;line-height:1.55;color:var(--text2)}
+button.pdt .s em{font-style:normal;color:var(--text);font-weight:500}
+button.pdt .s .ddot{margin:0 5px;vertical-align:middle}
+button.pdt.red .v{color:var(--red)}button.pdt.orange .v{color:var(--orange)}button.pdt.disc .v{color:var(--green)}
+button.pdt.add .v{color:var(--accent);font-size:17px}
 
 /* stock count */
 .sutop6{display:flex;flex-direction:column;gap:12px;padding:4px 20px 10px}
@@ -2155,3 +2155,64 @@ button.rlogo{cursor:pointer;border-radius:14px}
 /* profile «حساب شما کامل نیست» card: the alert icon sits in a proper square tile */
 .prof3 .incard .tile{flex:0 0 auto;width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
 .prof3 .incard .tile svg{width:22px;height:22px}
+
+/* ===== Dec 9 PM: product page top section ===== */
+.pd3{display:flex;flex-direction:column;gap:20px;max-width:1120px;margin:0 auto;width:100%;min-width:0}
+.pdhero{display:grid;grid-template-columns:148px minmax(0,1fr) 248px;gap:16px 28px;align-items:center;padding:20px}
+.pdhero>.pimg{width:148px;height:148px;border-radius:24px;animation:none;box-shadow:0 0 0 .5px var(--hl)}
+.pdpick{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pdpick-h{display:flex;align-items:center;gap:10px;min-width:0}
+.pdpick-h .t{font-size:15px;font-weight:600;white-space:nowrap}
+.pdpick-h .sel{margin-inline-start:auto;background:var(--t-blue-bg);color:var(--t-blue-fg);font-size:13.5px;font-weight:600;line-height:1.5;padding:3px 12px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pdpick .pdvm{gap:10px}
+.pdpick .pdva{gap:12px}
+.pdpick .pdva .vl{min-width:40px;font-size:13px}
+.pdpick .pdva .chip{background:var(--soft);height:36px;min-height:36px;padding:0 14px;font-size:14px}
+.pdpick .pdva .chip.on{background:var(--text);color:var(--bg)}
+.pdpick-n{display:flex;align-items:center;gap:6px;font-size:12.5px;line-height:1.6;color:var(--text2);padding-top:12px;border-top:1px solid var(--sep)}
+.pdpick-n svg{width:15px;height:15px;flex:0 0 auto;color:var(--t-blue-fg)}
+.pdpick.solo p{margin:0}
+.pdst{display:flex;flex-direction:column;align-self:stretch;justify-content:center;border-inline-start:1px solid var(--sep);padding-inline-start:24px;min-width:0}
+.pdst>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--sep);min-width:0}
+.pdst>div:last-child{border-bottom:0}
+.pdst .k{font-size:13px;color:var(--text2);white-space:nowrap}
+.pdst .v{display:flex;align-items:baseline;gap:6px;font-size:18px;font-weight:650;min-width:0}
+.pdst .v small{font-size:12px;font-weight:400;color:var(--text2);white-space:nowrap}
+.pdst .v.pdchs{align-items:center;gap:0}
+.pdst .pdchs .chb{box-shadow:0 0 0 2px var(--card)}
+.pdh-desc{grid-column:1/-1;border-top:1px solid var(--sep);padding-top:14px}.pdh-desc .pdesc{margin:0}
+.pd3row{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+#dev[data-bp="d"] .pd3row{grid-template-columns:minmax(0,1fr) 380px}
+/* tablet: photo beside the picker, totals as one row under them */
+#dev[data-bp="t"] .pdhero{grid-template-columns:112px minmax(0,1fr);gap:16px 20px;align-items:start}
+#dev[data-bp="t"] .pdhero>.pimg{width:112px;height:112px;border-radius:20px}
+#dev[data-bp="t"] .pdst{grid-column:1/-1;flex-direction:row;border-inline-start:0;padding:14px 0 0;border-top:1px solid var(--sep)}
+#dev[data-bp="t"] .pdst>div{flex:1 1 0;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;padding:0 16px;border-bottom:0;border-inline-start:1px solid var(--sep)}
+#dev[data-bp="t"] .pdst>div:first-child{border-inline-start:0;padding-inline-start:0}
+/* pinned picker once the hero scrolls away (tablet + desktop) */
+.pdstk{position:sticky;top:0;z-index:8;height:0;margin-bottom:-20px}
+.pdstk-in{position:absolute;top:6px;inset-inline:0;max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap;padding:8px 14px 8px 10px;border-radius:18px;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 0 0 1px var(--sep),0 8px 24px rgba(0,0,0,.08);opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .18s,transform .18s,visibility 0s .18s}
+.pdstk.on .pdstk-in{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .18s}
+.pdstk .pimg.xs{width:36px;height:36px;border-radius:10px;animation:none;box-shadow:none;flex:0 0 auto}
+.pdstk-t{display:flex;flex-direction:column;line-height:1.35;min-width:0;margin-inline-end:auto}
+.pdstk-t span{font-size:11.5px;color:var(--text2)}.pdstk-t b{font-size:14.5px}
+.pdstk .pdvm{flex-direction:row;flex-wrap:wrap;gap:8px 18px}
+.pdstk .pdva{gap:8px}
+.pdstk .pdva .chip{height:30px;min-height:30px;padding:0 11px;font-size:13px;background:var(--soft)}
+.pdstk .pdva .chip.on{background:var(--text);color:var(--bg)}
+/* phone: totals under the title, picker as one soft card */
+.pdst.ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border:0;padding:0;margin:14px 0 0}
+.pdst.ph>div{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;padding:10px 12px;border:0;background:var(--soft);border-radius:16px}
+.pdst.ph .k{font-size:12px}
+.pdst.ph .v{font-size:17px;gap:4px;min-height:24px;align-items:center}
+.pdst.ph .pdchs .chb{box-shadow:0 0 0 2px var(--soft)}
+.pdpick.ph{margin:12px 20px 0;padding:14px 16px;border-radius:22px;background:var(--soft)}
+.pdpick.ph .pdva .chip{background:var(--card)}
+.pdpick.ph .pdva{align-items:flex-start;gap:10px}.pdpick.ph .pdva .vl{line-height:36px;flex:0 0 30px;width:30px;min-width:0;padding:0;margin:0}
+.pdpick.ph .pdva .chips{flex-wrap:wrap;gap:6px}
+.pdpick.ph .pdva .chip{padding:0 11px;font-size:13.5px;gap:6px}
+.pdpick.ph .pdva .chip.on{background:var(--text);color:var(--bg)}
+.pdpick.ph .pdpick-n{border-top-color:var(--sep2,var(--sep))}
+.pdpick.ph+.pad{margin-top:16px}
+.pdstk::before{content:"";position:absolute;top:0;inset-inline:-32px;height:14px;background:linear-gradient(var(--canvas) 45%,transparent);opacity:0;transition:opacity .18s;pointer-events:none}
+.pdstk.on::before{opacity:1}
